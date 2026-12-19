@@ -536,3 +536,15 @@ html, body {
   cursor: pointer;
 }
 .quest-btn:disabled { opacity: 0.4; }
+#enemy-lord-panel {
+  cursor: pointer;
+  position: relative;
+}
+#enemy-lord-panel.protected::after {
+  content: '🛡️';
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 14px;
+}
