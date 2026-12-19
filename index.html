@@ -29,6 +29,11 @@
       <div id="player-hand" class="hand"></div>
     </section>
 
+    <div class="menu-bar">
+      <button id="open-collection" class="menu-btn">📜 Коллекция</button>
+      <span class="profile-gold">🪙 <span id="profile-gold">0</span></span>
+    </div>
+
     <footer class="hud bottom">
       <div class="lord">
         <span class="lord-name">Ваш лорд</span>
@@ -47,6 +52,15 @@
         <p id="game-over-text"></p>
         <button id="restart" class="end-turn">Новая битва</button>
       </div>
+    </div>
+
+    <div id="collection-modal" class="collection-modal hidden">
+      <div class="collection-header">
+        <h2>📜 Коллекция</h2>
+        <button id="close-collection" class="collection-close">Закрыть</button>
+      </div>
+      <div class="collection-gold">Золото: <span id="collection-gold">0</span> 🪙</div>
+      <div id="collection-list" class="collection-list"></div>
     </div>
   </div>
 
