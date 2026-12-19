@@ -641,4 +641,63 @@ function renderDeck() {
     const lvl = profile.levels[card.id] || 1;
     const stats = getCardStats(card);
     const statsText = card.type === 'spell'
-      ? `эффект ${stats.effect?.damage ?? stats.effect?.
+      ? `эффект ${stats.effect?.damage ?? stats.effect?.heal ?? 0}`
+      : `${stats.atk}/${stats.hp}`;
+
+    const item = document.createElement('div');
+    item.className = 'collection-item';
+    item.innerHTML = `
+      <div class="icon">${card.icon}</div>
+      <div class="info">
+        <b>${card.name}
+          <span class="tier-tag">Тир ${TIER_LABEL[card.tier]}</span>
+          <span class="level-tag">★${lvl}</span>
+        </b>
+        ${statsText} · стоимость ${card.cost}
+        <div class="price">В колоде: ${inDeck} / есть: ${owned}</div>
+      </div>
+      <button class="deck-toggle ${inDeck > 0 ? 'in-deck' : ''}">${inDeck > 0 ? 'Убрать' : 'В колоду'}</button>
+    `;
+    const btn = item.querySelector('button');
+    btn.disabled = !inDeck && !canAdd;
+
+    btn.addEventListener('click', () => {
+      if (inDeck > 0) {
+        const idx = profile.deck.indexOf(card.id);
+        if (idx !== -1) profile.deck.splice(idx, 1);
+      } else if (canAdd) {
+        profile.deck.push(card.id);
+      }
+      saveProfile();
+      renderDeck();
+    });
+    list.appendChild(item);
+  });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  profile = loadProfile();
+
+  document.getElementById('btn-battle').addEventListener('click', startGame);
+  document.getElementById('btn-deck').addEventListener('click', openDeck);
+  document.getElementById('btn-collection').addEventListener('click', openCollection);
+
+  document.getElementById('btn-back-menu').addEventListener('click', showMenu);
+  document.getElementById('to-menu').addEventListener('click', showMenu);
+
+  document.getElementById('end-turn').addEventListener('click', endPlayerTurn);
+  document.getElementById('restart').addEventListener('click', () => {
+    document.getElementById('game-over').classList.add('hidden');
+    startGame();
+  });
+
+  document.getElementById('close-collection').addEventListener('click', closeCollection);
+  document.getElementById('open-chest').addEventListener('click', openChest);
+  document.getElementById('close-deck').addEventListener('click', closeDeck);
+
+  document.querySelector('.hud.top .lord').addEventListener('click', () => {
+    if (selectedAttacker) attackEnemyLord();
+  });
+
+  showMenu();
+});
