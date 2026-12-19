@@ -247,6 +247,24 @@ html, body {
   align-items: center;
   justify-content: center;
   border: 2px solid var(--border);
+  z-index: 2;
+}
+.card .tier-badge {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #3a2a1c;
+  color: var(--gold);
+  font-size: 10px;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--border);
+  z-index: 2;
 }
 .card .name {
   font-size: 9px;
@@ -270,6 +288,12 @@ html, body {
 .card.spell { border-color: #5a4a8a; }
 .card.siege { border-color: #8a5a3a; }
 .card.attacked { box-shadow: 0 0 8px 2px var(--gold); }
+
+.tier-1 { border-color: #7a7a7a; }
+.tier-2 { border-color: #4a8f4a; }
+.tier-3 { border-color: #4a6f9f; }
+.tier-4 { border-color: #8a4a9f; }
+.tier-5 { border-color: #e0b84c; }
 
 .hand-area {
   padding: 6px 8px;
@@ -428,4 +452,24 @@ html, body {
 .deck-toggle.in-deck {
   background: var(--success);
   color: #fff;
+}
+
+.collection-item .tier-tag {
+  display: inline-block;
+  font-size: 10px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: #3a2a1c;
+  color: var(--gold);
+  margin-left: 4px;
+  vertical-align: middle;
+}
+.chest-only-tag {
+  display: inline-block;
+  font-size: 10px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: #8a2a2a;
+  color: #fff;
+  margin-left: 4px;
 }
