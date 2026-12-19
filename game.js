@@ -20,17 +20,13 @@ const RARITY_PRICE = {
   legendary: 600,
 };
 
-const STORAGE_KEY = 'feudal_battle_profile_v1';
+const STORAGE_KEY = 'feudal_battle_profile_v2';
 
 let profile = null;
 let state = null;
 let selectedAttacker = null;
 
-function loadProfile() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) return JSON.parse(raw);
-  } catch (e) {}
+function createDefaultProfile() {
   return {
     gold: 500,
     wins: 0,
@@ -40,6 +36,23 @@ function loadProfile() {
       return acc;
     }, {}),
   };
+}
+
+function loadProfile() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const p = JSON.parse(raw);
+      if (typeof p.gold !== 'number' || isNaN(p.gold) || p.gold < 0) {
+        return createDefaultProfile();
+      }
+      if (!p.collection) p.collection = createDefaultProfile().collection;
+      if (typeof p.wins !== 'number') p.wins = 0;
+      if (typeof p.losses !== 'number') p.losses = 0;
+      return p;
+    }
+  } catch (e) {}
+  return createDefaultProfile();
 }
 
 function saveProfile() {
@@ -161,10 +174,13 @@ function checkWin() {
     }
     saveProfile();
 
+    const profileGoldEl = document.getElementById('profile-gold');
+    if (profileGoldEl) profileGoldEl.textContent = profile.gold;
+
     document.getElementById('game-over-title').textContent = win ? 'Победа!' : 'Поражение';
     document.getElementById('game-over-text').textContent = win
-      ? 'Ваш лорд одолел врага! +50 🪙'
-      : 'Ваш лорд пал в бою... +15 🪙';
+      ? `Ваш лорд одолел врага! +50 🪙 (всего: ${profile.gold})`
+      : `Ваш лорд пал в бою... +15 🪙 (всего: ${profile.gold})`;
     document.getElementById('game-over').classList.remove('hidden');
   }
 }
