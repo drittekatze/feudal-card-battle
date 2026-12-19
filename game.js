@@ -42,14 +42,17 @@ const CHESTS = {
 const TIER_LABEL = { 1: 'I', 2: 'II', 3: 'III', 4: 'IV', 5: 'V' };
 const MAX_DECK_SIZE = 30;
 const MAX_LEVEL = 5;
-const STORAGE_KEY = 'feudal_battle_profile_v10';
+const STORAGE_KEY = 'feudal_battle_profile_v12';
 
 let profile = null;
 let state = null;
 let selectedAttacker = null;
 let selectedSpell = null;
 
-function upgradeCost(level) { return 5 * Math.pow(2, level - 1); }
+// ===== Стоимость улучшения: ×5 за уровень (5, 25, 125, 625) =====
+function upgradeCost(level) {
+  return Math.pow(5, level);
+}
 
 function todayStr() {
   const d = new Date();
@@ -131,52 +134,40 @@ function questProgress(id, n = 1) {
   }
 }
 
-// ===== Характеристики с учётом уровня =====
-function getCardStats(card) {
-  const lvl = (profile.levels && profile.levels[card.id]) || 1;
-  const mult = Math.pow(1.25, lvl - 1);
+// ===== Сила ×3 за уровень =====
+function calcScaledStats(base, lvl) {
+  const mult = Math.pow(3, lvl - 1);
 
-  if (card.type === 'spell') {
-    const eff = {};
-    if (card.effect) {
-      for (const [k, v] of Object.entries(card.effect)) {
-        eff[k] = Math.max(1, Math.round(v * mult));
-      }
-    }
-    return { ...card, effect: eff, level: lvl };
-  }
-
-  const eff = card.effect ? Object.fromEntries(
-    Object.entries(card.effect).map(([k, v]) => [k, Math.max(1, Math.round(v * mult))])
+  const eff = base.effect ? Object.fromEntries(
+    Object.entries(base.effect).map(([k, v]) => [k, Math.max(1, Math.round(v * mult))])
   ) : undefined;
 
   return {
-    ...card,
-    atk: card.atk ? Math.max(1, Math.round(card.atk * mult)) : 0,
-    hp: card.hp ? Math.max(1, Math.round(card.hp * mult)) : 0,
+    atk: base.atk ? Math.max(1, Math.round(base.atk * mult)) : 0,
+    hp: base.hp ? Math.max(1, Math.round(base.hp * mult)) : 0,
     effect: eff,
-    level: lvl,
   };
+}
+
+function getCardStats(card) {
+  const lvl = (profile.levels && profile.levels[card.id]) || 1;
+  const scaled = calcScaledStats(card, lvl);
+  return { ...card, ...scaled, level: lvl };
 }
 
 function makeBattleCard(baseId, levelOverride) {
   const base = CARDS.find(c => c.id === baseId);
   if (!base) return null;
   const lvl = levelOverride || (profile.levels && profile.levels[baseId]) || 1;
-  const mult = Math.pow(1.25, lvl - 1);
-  const eff = base.effect ? Object.fromEntries(
-    Object.entries(base.effect).map(([k, v]) => [k, Math.max(1, Math.round(v * mult))])
-  ) : undefined;
-  const atk = base.atk ? Math.max(1, Math.round(base.atk * mult)) : 0;
-  const hp = base.hp ? Math.max(1, Math.round(base.hp * mult)) : 0;
+  const scaled = calcScaledStats(base, lvl);
 
   return {
     ...base,
     baseId: base.id,
-    atk,
-    hp,
-    currentHp: hp,
-    effect: eff,
+    atk: scaled.atk,
+    hp: scaled.hp,
+    currentHp: scaled.hp,
+    effect: scaled.effect,
     level: lvl,
     instanceId: Math.random().toString(36).slice(2),
     hasAttacked: false,
@@ -249,9 +240,7 @@ function reshuffleDeck(player) {
 
 function drawCard(player, n = 1) {
   for (let i = 0; i < n; i++) {
-    if (player.deck.length === 0) {
-      reshuffleDeck(player);
-    }
+    if (player.deck.length === 0) reshuffleDeck(player);
     if (player.deck.length === 0) break;
     const card = player.deck.pop();
     player.hand.push(card);
@@ -565,7 +554,7 @@ function render() {
 
   const enemyLordPanel = document.getElementById('enemy-lord-panel');
   if (enemyLordPanel) {
-    enemyLordPanel.classList.toggle('protected', !!getTauntCreature(enemy));
+  enemyLordPanel.classList.toggle('protected', !!getTauntCreature(enemy));
   }
 
   const logEl = document.getElementById('log');
