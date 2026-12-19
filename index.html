@@ -8,53 +8,84 @@
 </head>
 <body>
   <div id="app">
-    <header class="hud top">
-      <div class="lord">
-        <span class="lord-name">Лорд-соперник</span>
-        <div class="hp-bar"><div id="enemy-hp" class="hp-fill enemy"></div></div>
-        <span id="enemy-hp-text">30</span>
+
+    <!-- ===== ГЛАВНОЕ МЕНЮ ===== -->
+    <div id="menu-screen" class="screen">
+      <div class="menu-header">
+        <h1>⚔️ Битва феодалов</h1>
+        <p class="subtitle">Карточная стратегия</p>
       </div>
-      <div class="gold">
-        <span>🪙</span><span id="enemy-gold">0</span>
+
+      <div class="menu-profile">
+        <div class="stat">
+          <span class="stat-label">Золото</span>
+          <span class="stat-value">🪙 <span id="menu-gold">0</span></span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Победы</span>
+          <span class="stat-value" id="menu-wins">0</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Поражения</span>
+          <span class="stat-value" id="menu-losses">0</span>
+        </div>
       </div>
-    </header>
 
-    <main class="board">
-      <div id="enemy-board" class="side enemy-board"></div>
-      <div id="log" class="log"></div>
-      <div id="player-board" class="side player-board"></div>
-    </main>
-
-    <section class="hand-area">
-      <div id="player-hand" class="hand"></div>
-    </section>
-
-    <div class="menu-bar">
-      <button id="open-collection" class="menu-btn">📜 Коллекция</button>
-      <button id="open-deck" class="menu-btn">🃏 Колода (<span id="deck-count">0</span>)</button>
-      <span class="profile-gold">🪙 <span id="profile-gold">0</span></span>
+      <div class="menu-buttons">
+        <button id="btn-battle" class="menu-big-btn">⚔️ В бой</button>
+        <button id="btn-deck" class="menu-big-btn secondary">🃏 Колода (<span id="menu-deck-count">0</span>/30)</button>
+        <button id="btn-collection" class="menu-big-btn secondary">📜 Коллекция</button>
+      </div>
     </div>
 
-    <footer class="hud bottom">
-      <div class="lord">
-        <span class="lord-name">Ваш лорд</span>
-        <div class="hp-bar"><div id="player-hp" class="hp-fill player"></div></div>
-        <span id="player-hp-text">30</span>
-      </div>
-      <div class="gold">
-        <span>🪙</span><span id="player-gold">1</span>
-      </div>
-      <button id="end-turn" class="end-turn">Завершить ход</button>
-    </footer>
+    <!-- ===== ЭКРАН БОЯ ===== -->
+    <div id="battle-screen" class="screen hidden">
+      <header class="hud top">
+        <button id="btn-back-menu" class="back-btn">←</button>
+        <div class="lord">
+          <span class="lord-name">Лорд-соперник</span>
+          <div class="hp-bar"><div id="enemy-hp" class="hp-fill enemy"></div></div>
+          <span id="enemy-hp-text">30</span>
+        </div>
+        <div class="gold">
+          <span>🪙</span><span id="enemy-gold">0</span>
+        </div>
+      </header>
 
+      <main class="board">
+        <div id="enemy-board" class="side enemy-board"></div>
+        <div id="log" class="log"></div>
+        <div id="player-board" class="side player-board"></div>
+      </main>
+
+      <section class="hand-area">
+        <div id="player-hand" class="hand"></div>
+      </section>
+
+      <footer class="hud bottom">
+        <div class="lord">
+          <span class="lord-name">Ваш лорд</span>
+          <div class="hp-bar"><div id="player-hp" class="hp-fill player"></div></div>
+          <span id="player-hp-text">30</span>
+        </div>
+        <div class="gold">
+          <span>🪙</span><span id="player-gold">1</span>
+        </div>
+        <button id="end-turn" class="end-turn">Завершить ход</button>
+      </footer>
+    </div>
+
+    <!-- ===== МОДАЛКА КОНЦА ИГРЫ ===== -->
     <div id="game-over" class="modal hidden">
       <div class="modal-box">
         <h2 id="game-over-title">Победа!</h2>
         <p id="game-over-text"></p>
         <button id="restart" class="end-turn">Новая битва</button>
+        <button id="to-menu" class="menu-link-btn">В меню</button>
       </div>
     </div>
 
+    <!-- ===== КОЛЛЕКЦИЯ ===== -->
     <div id="collection-modal" class="collection-modal hidden">
       <div class="collection-header">
         <h2>📜 Коллекция</h2>
@@ -65,14 +96,16 @@
       <div id="collection-list" class="collection-list"></div>
     </div>
 
+    <!-- ===== КОЛОДА ===== -->
     <div id="deck-modal" class="collection-modal hidden">
       <div class="collection-header">
         <h2>🃏 Колода (<span id="deck-modal-count">0</span>/30)</h2>
         <button id="close-deck" class="collection-close">Закрыть</button>
       </div>
-      <div class="collection-gold">Нажмите на карту, чтобы добавить/убрать из колоды</div>
+      <div class="collection-gold">Нажмите на карту, чтобы добавить/убрать</div>
       <div id="deck-list" class="collection-list"></div>
     </div>
+
   </div>
 
   <script src="game.js"></script>
