@@ -13,6 +13,7 @@
 
 html, body {
   height: 100%;
+  height: 100dvh;
   background: var(--bg);
   color: var(--parchment);
   font-family: 'Cinzel', 'Times New Roman', serif;
@@ -24,13 +25,12 @@ html, body {
 #app {
   display: flex;
   flex-direction: column;
-  height: 100vh;
+  height: 100dvh;
   max-width: 480px;
   margin: 0 auto;
   background: radial-gradient(circle at center, #2a2017, #120d09);
 }
 
-/* HUD */
 .hud {
   display: flex;
   align-items: center;
@@ -38,6 +38,7 @@ html, body {
   padding: 8px 10px;
   background: rgba(0,0,0,0.45);
   border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
 }
 .hud.bottom {
   border-bottom: none;
@@ -84,8 +85,8 @@ html, body {
   font-size: 13px;
 }
 .end-turn:active { transform: scale(0.96); }
+.end-turn:disabled { opacity: 0.5; }
 
-/* Поле */
 .board {
   flex: 1;
   display: flex;
@@ -108,15 +109,14 @@ html, body {
 .log {
   flex: 1;
   min-height: 20px;
-  max-height: 40px;
+  max-height: 60px;
   overflow-y: auto;
   font-size: 11px;
-  opacity: 0.7;
+  opacity: 0.8;
   text-align: center;
   line-height: 1.3;
 }
 
-/* Карты */
 .card {
   flex: 0 0 80px;
   width: 80px;
@@ -176,22 +176,21 @@ html, body {
 .card.siege { border-color: #8a5a3a; }
 .card.attacked { box-shadow: 0 0 8px 2px var(--gold); }
 
-/* Рука */
 .hand-area {
   padding: 6px 8px;
   background: rgba(0,0,0,0.35);
   border-top: 1px solid var(--border);
+  flex-shrink: 0;
 }
 .hand {
   display: flex;
   gap: 6px;
   overflow-x: auto;
   padding: 6px 2px;
-  min-height: 120px;
+  min-height: 96px;
   align-items: flex-end;
 }
 
-/* Модалка */
 .modal {
   position: fixed;
   inset: 0;
@@ -213,6 +212,7 @@ html, body {
 }
 .modal-box h2 { margin-bottom: 8px; }
 .modal-box p { margin-bottom: 16px; font-size: 14px; }
+
 .hint {
   color: var(--gold);
   font-size: 12px;
