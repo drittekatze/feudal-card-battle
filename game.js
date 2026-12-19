@@ -18,10 +18,10 @@ const CARDS = [
   // ===== ТИР IV =====
   { id: 4, name: 'Тяжёлый рыцарь', type: 'creature', cost: 5, atk: 5, hp: 5, icon: '⚔️', rarity: 'rare', tier: 4, shop: true },
 
-  // ===== ТИР V (только сундуки) =====
+  // ===== ТИР V (сундуки) =====
   { id: 10, name: 'Дракон', type: 'creature', cost: 6, atk: 6, hp: 6, icon: '🐉', rarity: 'legendary', tier: 5, shop: false },
 
-  // ===== НОВЫЕ КАРТЫ (только сундуки) =====
+  // ===== НОВЫЕ КАРТЫ (сундуки) =====
   { id: 13, name: 'Паладин', type: 'creature', cost: 5, atk: 4, hp: 6, effect: { heal: 3 }, icon: '✝️', rarity: 'epic', tier: 4, shop: false },
   { id: 14, name: 'Королевский гвардеец', type: 'creature', cost: 4, atk: 4, hp: 4, icon: '💂', rarity: 'rare', tier: 3, shop: false },
   { id: 15, name: 'Осадная башня', type: 'siege', cost: 5, atk: 5, hp: 6, icon: '🗼', rarity: 'epic', tier: 4, shop: false },
@@ -38,33 +38,35 @@ const CARDS = [
   { id: 26, name: 'Щит веры', type: 'spell', cost: 2, effect: { heal: 4 }, icon: '🛡️', rarity: 'rare', tier: 3, shop: false },
 ];
 
-const RARITY_PRICE = {
-  common: 50,
-  rare: 150,
-  epic: 300,
-  legendary: 600,
-};
-
+const RARITY_PRICE = { common: 50, rare: 150, epic: 300, legendary: 600 };
 const TIER_LABEL = { 1: 'I', 2: 'II', 3: 'III', 4: 'IV', 5: 'V' };
-
 const MAX_DECK_SIZE = 30;
 const CHEST_PRICE = 100;
-const STORAGE_KEY = 'feudal_battle_profile_v6';
+const MAX_LEVEL = 5;
+const STORAGE_KEY = 'feudal_battle_profile_v8';
 
 let profile = null;
 let state = null;
 let selectedAttacker = null;
 
+// ===== Требуемое количество дубликатов для повышения с текущего уровня =====
+// Уровень 1 → 2: 5 копий, 2 → 3: 10, 3 → 4: 20, 4 → 5: 40
+function upgradeCost(level) {
+  return 5 * Math.pow(2, level - 1);
+}
+
 function createDefaultProfile() {
   const collection = {};
   const deck = [];
+  const levels = {};
   CARDS.forEach(c => {
     if (c.shop) {
       collection[c.id] = 1;
       deck.push(c.id);
+      levels[c.id] = 1;
     }
   });
-  return { gold: 500, wins: 0, losses: 0, collection, deck };
+  return { gold: 500, wins: 0, losses: 0, collection, deck, levels };
 }
 
 function loadProfile() {
@@ -73,10 +75,14 @@ function loadProfile() {
     if (raw) {
       const p = JSON.parse(raw);
       const def = createDefaultProfile();
-
       if (typeof p.gold !== 'number' || isNaN(p.gold) || p.gold < 0) return def;
       if (!p.collection || Object.keys(p.collection).length === 0) p.collection = def.collection;
       if (!Array.isArray(p.deck) || p.deck.length === 0) p.deck = def.deck;
+      if (!p.levels) p.levels = {};
+      CARDS.forEach(c => {
+        if (!p.levels[c.id]) p.levels[c.id] = 1;
+        if (p.levels[c.id] > MAX_LEVEL) p.levels[c.id] = MAX_LEVEL;
+      });
 
       p.deck = p.deck.filter(id => (p.collection[id] || 0) > 0);
       if (p.deck.length === 0) p.deck = def.deck;
@@ -90,9 +96,37 @@ function loadProfile() {
 }
 
 function saveProfile() {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(profile));
-  } catch (e) {}
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(profile)); } catch (e) {}
+}
+
+// ===== Характеристики с учётом уровня (×1.25 за уровень) =====
+function getCardStats(card) {
+  const lvl = (profile.levels && profile.levels[card.id]) || 1;
+  const mult = Math.pow(1.25, lvl - 1);
+
+  if (card.type === 'spell') {
+    const eff = {};
+    if (card.effect) {
+      for (const [k, v] of Object.entries(card.effect)) {
+        eff[k] = Math.max(1, Math.round(v * mult));
+      }
+    }
+    return { ...card, effect: eff, level: lvl };
+  }
+
+  return {
+    ...card,
+    atk: card.atk ? Math.max(1, Math.round(card.atk * mult)) : 0,
+    hp: card.hp ? Math.max(1, Math.round(card.hp * mult)) : 0,
+    effect: card.effect ? (() => {
+      const eff = {};
+      for (const [k, v] of Object.entries(card.effect)) {
+        eff[k] = Math.max(1, Math.round(v * mult));
+      }
+      return eff;
+    })() : undefined,
+    level: lvl,
+  };
 }
 
 function createPlayer(name, isAI = false) {
@@ -108,34 +142,48 @@ function buildDeckFromProfile() {
     const owned = profile.collection[c.id] || 0;
     const wanted = deckCounts[c.id] || 0;
     const count = Math.min(owned, wanted);
+    const stats = getCardStats(c);
     for (let i = 0; i < count; i++) {
-      deck.push({ ...c, instanceId: Math.random().toString(36).slice(2), currentHp: c.hp, hasAttacked: false });
+      deck.push({ ...stats, instanceId: Math.random().toString(36).slice(2), currentHp: stats.hp, hasAttacked: false });
     }
   });
 
   if (deck.length === 0) {
     CARDS.filter(c => c.shop).forEach(c => {
-      const count = profile.collection[c.id] || 0;
-      for (let i = 0; i < count; i++) {
-        deck.push({ ...c, instanceId: Math.random().toString(36).slice(2), currentHp: c.hp, hasAttacked: false });
-      }
+      const stats = getCardStats(c);
+      deck.push({ ...stats, instanceId: Math.random().toString(36).slice(2), currentHp: stats.hp, hasAttacked: false });
     });
   }
-
   if (deck.length === 0) {
     CARDS.slice(0, 6).forEach(c => {
-      deck.push({ ...c, instanceId: Math.random().toString(36).slice(2), currentHp: c.hp, hasAttacked: false });
+      const stats = getCardStats(c);
+      deck.push({ ...stats, instanceId: Math.random().toString(36).slice(2), currentHp: stats.hp, hasAttacked: false });
     });
   }
-
   return deck;
 }
 
 function buildEnemyDeck() {
   const deck = [];
   CARDS.forEach(c => {
-    deck.push({ ...c, instanceId: Math.random().toString(36).slice(2), currentHp: c.hp, hasAttacked: false });
-    deck.push({ ...c, instanceId: Math.random().toString(36).slice(2), currentHp: c.hp, hasAttacked: false });
+    const lvl = Math.random() < 0.25 ? 2 : 1;
+    const mult = Math.pow(1.25, lvl - 1);
+    let stats;
+    if (c.type === 'spell') {
+      const eff = {};
+      if (c.effect) for (const [k, v] of Object.entries(c.effect)) eff[k] = Math.max(1, Math.round(v * mult));
+      stats = { ...c, effect: eff, level: lvl };
+    } else {
+      stats = {
+        ...c,
+        atk: c.atk ? Math.max(1, Math.round(c.atk * mult)) : 0,
+        hp: c.hp ? Math.max(1, Math.round(c.hp * mult)) : 0,
+        effect: c.effect ? Object.fromEntries(Object.entries(c.effect).map(([k, v]) => [k, Math.max(1, Math.round(v * mult))])) : undefined,
+        level: lvl,
+      };
+    }
+    deck.push({ ...stats, instanceId: Math.random().toString(36).slice(2), currentHp: stats.hp, hasAttacked: false });
+    deck.push({ ...stats, instanceId: Math.random().toString(36).slice(2), currentHp: stats.hp, hasAttacked: false });
   });
   return shuffle(deck);
 }
@@ -159,6 +207,7 @@ function drawCard(player, n = 1) {
   }
 }
 
+// ===== Экраны =====
 function showScreen(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
   document.getElementById(id).classList.remove('hidden');
@@ -385,9 +434,11 @@ function renderBoardCard(card, owner) {
   const el = document.createElement('div');
   const isSelected = selectedAttacker === card;
   const canAct = owner === 'player' && !card.hasAttacked && card.atk > 0 && state.turn === 'player';
+  const lvl = card.level || 1;
   el.className = `card played tier-${card.tier} ${card.type}${isSelected ? ' attacked' : ''}${!canAct && owner === 'player' ? ' dim' : ''}`;
   el.innerHTML = `
     <div class="tier-badge">${TIER_LABEL[card.tier]}</div>
+    ${lvl > 1 ? `<div class="level-stars">★${lvl}</div>` : ''}
     <div class="name">${card.name}</div>
     <div class="icon">${card.icon}</div>
     <div class="stats">
@@ -406,10 +457,12 @@ function renderBoardCard(card, owner) {
 function renderHandCard(card, idx) {
   const el = document.createElement('div');
   const playable = state.turn === 'player' && canPlay(state.player, card) && !state.gameOver;
+  const lvl = card.level || 1;
   el.className = `card tier-${card.tier} ${card.type} ${playable ? '' : 'dim'}`;
   el.innerHTML = `
     <div class="cost">${card.cost}</div>
     <div class="tier-badge">${TIER_LABEL[card.tier]}</div>
+    ${lvl > 1 ? `<div class="level-stars">★${lvl}</div>` : ''}
     <div class="name">${card.name}</div>
     <div class="icon">${card.icon}</div>
     <div class="stats">
@@ -440,6 +493,7 @@ function updateDeckCount() {
   if (modalCount) modalCount.textContent = count;
 }
 
+// ===== Коллекция =====
 function openCollection() {
   document.getElementById('collection-modal').classList.remove('hidden');
   renderCollection();
@@ -461,24 +515,41 @@ function renderCollection() {
   sorted.forEach(card => {
     const owned = profile.collection[card.id] || 0;
     const price = RARITY_PRICE[card.rarity] || 50;
-    const canBuy = profile.gold >= price && card.shop;
+    const lvl = profile.levels[card.id] || 1;
+    const stats = getCardStats(card);
     const statsText = card.type === 'spell'
-      ? `эффект ${card.effect?.damage ?? card.effect?.heal ?? 0}`
-      : `${card.atk}/${card.hp}`;
+      ? `эффект ${stats.effect?.damage ?? stats.effect?.heal ?? 0}`
+      : `${stats.atk}/${stats.hp}`;
+
+    const inDeck = profile.deck.filter(id => id === card.id).length;
+    const freeCopies = owned - inDeck;
+    const need = lvl < MAX_LEVEL ? upgradeCost(lvl) : 0;
+    const canUpgrade = lvl < MAX_LEVEL && freeCopies >= need;
+    const canBuy = profile.gold >= price && card.shop;
 
     const item = document.createElement('div');
     item.className = 'collection-item';
     item.innerHTML = `
       <div class="icon">${card.icon}</div>
       <div class="info">
-        <b>${card.name} <span class="tier-tag">Тир ${TIER_LABEL[card.tier]}</span>${card.shop ? '' : '<span class="chest-only-tag">Сундук</span>'}</b>
+        <b>${card.name}
+          <span class="tier-tag">Тир ${TIER_LABEL[card.tier]}</span>
+          <span class="level-tag">★${lvl}</span>
+          ${card.shop ? '' : '<span class="chest-only-tag">Сундук</span>'}
+        </b>
         ${statsText} · стоимость ${card.cost} · у вас: ${owned}
         <div class="price">${card.shop ? `Цена: ${price} 🪙` : 'Только из сундука'}</div>
       </div>
-      ${card.shop ? `<button ${canBuy ? '' : 'disabled'}>Купить</button>` : '<button disabled>🔒</button>'}
+      <div style="display:flex;flex-direction:column;gap:4px;">
+        ${card.shop ? `<button class="buy-btn" ${canBuy ? '' : 'disabled'}>Купить</button>` : '<button disabled>🔒</button>'}
+        <button class="upgrade-btn" ${canUpgrade ? '' : 'disabled'}>
+          ${lvl >= MAX_LEVEL ? 'Макс.' : `Улучшить (${freeCopies}/${need})`}
+        </button>
+      </div>
     `;
+
     if (card.shop) {
-      item.querySelector('button').addEventListener('click', () => {
+      item.querySelector('.buy-btn').addEventListener('click', () => {
         if (profile.gold < price) return;
         profile.gold -= price;
         profile.collection[card.id] = (profile.collection[card.id] || 0) + 1;
@@ -486,10 +557,20 @@ function renderCollection() {
         renderCollection();
       });
     }
+
+    item.querySelector('.upgrade-btn').addEventListener('click', () => {
+      if (!canUpgrade) return;
+      profile.collection[card.id] -= need;
+      profile.levels[card.id] = lvl + 1;
+      saveProfile();
+      renderCollection();
+    });
+
     list.appendChild(item);
   });
 }
 
+// ===== Сундук =====
 function openChest() {
   if (profile.gold < CHEST_PRICE) return;
   profile.gold -= CHEST_PRICE;
@@ -527,6 +608,7 @@ function showChestResult(card) {
       <div style="font-size:48px;margin:8px 0">${card.icon}</div>
       <p><b>${card.name}</b></p>
       <p>Тир ${TIER_LABEL[card.tier]} · ${card.rarity}</p>
+      <p style="font-size:12px;opacity:0.7">Дубликаты идут на прокачку ★ (до 5)</p>
       <button class="end-turn">Отлично!</button>
     </div>
   `;
@@ -534,6 +616,7 @@ function showChestResult(card) {
   modal.querySelector('button').addEventListener('click', () => modal.remove());
 }
 
+// ===== Колода =====
 function openDeck() {
   document.getElementById('deck-modal').classList.remove('hidden');
   renderDeck();
@@ -555,61 +638,7 @@ function renderDeck() {
     if (owned <= 0) return;
     const inDeck = profile.deck.filter(id => id === card.id).length;
     const canAdd = inDeck < owned && profile.deck.length < MAX_DECK_SIZE;
+    const lvl = profile.levels[card.id] || 1;
+    const stats = getCardStats(card);
     const statsText = card.type === 'spell'
-      ? `эффект ${card.effect?.damage ?? card.effect?.heal ?? 0}`
-      : `${card.atk}/${card.hp}`;
-
-    const item = document.createElement('div');
-    item.className = 'collection-item';
-    item.innerHTML = `
-      <div class="icon">${card.icon}</div>
-      <div class="info">
-        <b>${card.name} <span class="tier-tag">Тир ${TIER_LABEL[card.tier]}</span></b>
-        ${statsText} · стоимость ${card.cost}
-        <div class="price">В колоде: ${inDeck} / есть: ${owned}</div>
-      </div>
-      <button class="deck-toggle ${inDeck > 0 ? 'in-deck' : ''}">${inDeck > 0 ? 'Убрать' : 'В колоду'}</button>
-    `;
-    const btn = item.querySelector('button');
-    btn.disabled = !inDeck && !canAdd;
-
-    btn.addEventListener('click', () => {
-      if (inDeck > 0) {
-        const idx = profile.deck.indexOf(card.id);
-        if (idx !== -1) profile.deck.splice(idx, 1);
-      } else if (canAdd) {
-        profile.deck.push(card.id);
-      }
-      saveProfile();
-      renderDeck();
-    });
-    list.appendChild(item);
-  });
-}
-
-document.addEventListener('DOMContentLoaded', () => {
-  profile = loadProfile();
-
-  document.getElementById('btn-battle').addEventListener('click', startGame);
-  document.getElementById('btn-deck').addEventListener('click', openDeck);
-  document.getElementById('btn-collection').addEventListener('click', openCollection);
-
-  document.getElementById('btn-back-menu').addEventListener('click', showMenu);
-  document.getElementById('to-menu').addEventListener('click', showMenu);
-
-  document.getElementById('end-turn').addEventListener('click', endPlayerTurn);
-  document.getElementById('restart').addEventListener('click', () => {
-    document.getElementById('game-over').classList.add('hidden');
-    startGame();
-  });
-
-  document.getElementById('close-collection').addEventListener('click', closeCollection);
-  document.getElementById('open-chest').addEventListener('click', openChest);
-  document.getElementById('close-deck').addEventListener('click', closeDeck);
-
-  document.querySelector('.hud.top .lord').addEventListener('click', () => {
-    if (selectedAttacker) attackEnemyLord();
-  });
-
-  showMenu();
-});
+      ? `эффект ${stats.effect?.damage ?? stats.effect?.
