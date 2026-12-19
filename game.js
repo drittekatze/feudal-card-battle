@@ -1,36 +1,49 @@
+// ===== Карты (расширенный набор) =====
 const CARDS = [
   // ТИР I
   { id: 1, name: 'Ополченец', type: 'creature', cost: 1, atk: 1, hp: 1, icon: '🗡️', rarity: 'common', tier: 1, shop: true },
   { id: 2, name: 'Лучник', type: 'creature', cost: 2, atk: 2, hp: 1, icon: '🏹', rarity: 'common', tier: 1, shop: true },
   { id: 11, name: 'Стрела', type: 'spell', cost: 1, effect: { damage: 2 }, icon: '🎯', rarity: 'common', tier: 1, shop: true },
+  { id: 27, name: 'Разбойник', type: 'creature', cost: 1, atk: 2, hp: 1, icon: '🗡️', rarity: 'common', tier: 1, shop: true, doubleStrike: true },
+  { id: 28, name: 'Щит', type: 'spell', cost: 1, effect: { heal: 2 }, icon: '🛡️', rarity: 'common', tier: 1, shop: true },
+
   // ТИР II
-  { id: 3, name: 'Рыцарь', type: 'creature', cost: 3, atk: 3, hp: 3, icon: '🛡️', rarity: 'common', tier: 2, shop: true },
+  { id: 3, name: 'Рыцарь', type: 'creature', cost: 3, atk: 3, hp: 3, icon: '🛡️', rarity: 'common', tier: 2, shop: true, armor: 1 },
   { id: 6, name: 'Таран', type: 'siege', cost: 3, atk: 3, hp: 4, icon: '🪵', rarity: 'common', tier: 2, shop: true },
   { id: 8, name: 'Лекарь', type: 'creature', cost: 2, atk: 1, hp: 3, effect: { heal: 2 }, icon: '🌿', rarity: 'common', tier: 2, shop: true },
   { id: 9, name: 'Наёмник', type: 'creature', cost: 2, atk: 3, hp: 1, icon: '🪓', rarity: 'common', tier: 2, shop: true },
+  { id: 29, name: 'Копейщик', type: 'creature', cost: 2, atk: 2, hp: 2, icon: '🔱', rarity: 'common', tier: 2, shop: true, armor: 1 },
+  { id: 30, name: 'Метка', type: 'spell', cost: 2, effect: { damage: 3 }, icon: '🎯', rarity: 'common', tier: 2, shop: true },
+
   // ТИР III
   { id: 5, name: 'Катапульта', type: 'siege', cost: 4, atk: 4, hp: 2, icon: '🪨', rarity: 'rare', tier: 3, shop: true },
   { id: 7, name: 'Огненный шар', type: 'spell', cost: 3, effect: { damage: 4 }, icon: '🔥', rarity: 'rare', tier: 3, shop: true },
   { id: 12, name: 'Крепость', type: 'creature', cost: 4, atk: 0, hp: 8, taunt: true, icon: '🏰', rarity: 'rare', tier: 3, shop: true },
+  { id: 31, name: 'Стена', type: 'creature', cost: 3, atk: 0, hp: 6, taunt: true, icon: '🧱', rarity: 'common', tier: 2, shop: true },
+  { id: 32, name: 'Маг огня', type: 'creature', cost: 4, atk: 2, hp: 3, effect: { damageEnemy: 2 }, icon: '🧙', rarity: 'rare', tier: 3, shop: true },
+  { id: 33, name: 'Знамя', type: 'spell', cost: 3, effect: { buffAll: 1 }, icon: '🚩', rarity: 'rare', tier: 3, shop: true },
+
   // ТИР IV
-  { id: 4, name: 'Тяжёлый рыцарь', type: 'creature', cost: 5, atk: 5, hp: 5, icon: '⚔️', rarity: 'rare', tier: 4, shop: true },
+  { id: 4, name: 'Тяжёлый рыцарь', type: 'creature', cost: 5, atk: 5, hp: 5, icon: '⚔️', rarity: 'rare', tier: 4, shop: true, armor: 1 },
+  { id: 34, name: 'Осадная башня', type: 'siege', cost: 5, atk: 5, hp: 6, icon: '🗼', rarity: 'epic', tier: 4, shop: false },
+  { id: 35, name: 'Боевой маг', type: 'creature', cost: 4, atk: 3, hp: 3, effect: { damageEnemy: 2 }, icon: '🧙', rarity: 'epic', tier: 4, shop: false },
+  { id: 36, name: 'Грифон', type: 'creature', cost: 5, atk: 5, hp: 4, icon: '🦅', rarity: 'epic', tier: 4, shop: false, doubleStrike: true },
+  { id: 37, name: 'Молния', type: 'spell', cost: 4, effect: { damage: 6 }, icon: '⚡', rarity: 'epic', tier: 4, shop: false },
+
   // ТИР V
-  { id: 10, name: 'Дракон', type: 'creature', cost: 6, atk: 6, hp: 6, icon: '🐉', rarity: 'legendary', tier: 5, shop: false },
-  // НОВЫЕ (сундуки)
-  { id: 13, name: 'Паладин', type: 'creature', cost: 5, atk: 4, hp: 6, effect: { heal: 3 }, icon: '✝️', rarity: 'epic', tier: 4, shop: false },
-  { id: 14, name: 'Королевский гвардеец', type: 'creature', cost: 4, atk: 4, hp: 4, icon: '💂', rarity: 'rare', tier: 3, shop: false },
-  { id: 15, name: 'Осадная башня', type: 'siege', cost: 5, atk: 5, hp: 6, icon: '🗼', rarity: 'epic', tier: 4, shop: false },
-  { id: 16, name: 'Арбалетчик', type: 'creature', cost: 2, atk: 3, hp: 1, icon: '🎯', rarity: 'common', tier: 2, shop: false },
-  { id: 17, name: 'Боевой маг', type: 'creature', cost: 4, atk: 3, hp: 3, effect: { damageEnemy: 2 }, icon: '🧙', rarity: 'epic', tier: 4, shop: false },
-  { id: 18, name: 'Тёмный жрец', type: 'creature', cost: 3, atk: 2, hp: 4, effect: { heal: 2 }, icon: '🕯️', rarity: 'rare', tier: 3, shop: false },
-  { id: 19, name: 'Всадник', type: 'creature', cost: 4, atk: 5, hp: 3, icon: '🐎', rarity: 'rare', tier: 3, shop: false },
-  { id: 20, name: 'Баллиста', type: 'siege', cost: 3, atk: 4, hp: 2, icon: '🏹', rarity: 'common', tier: 2, shop: false },
-  { id: 21, name: 'Грифон', type: 'creature', cost: 5, atk: 5, hp: 4, icon: '🦅', rarity: 'epic', tier: 4, shop: false },
-  { id: 22, name: 'Молния', type: 'spell', cost: 4, effect: { damage: 6 }, icon: '⚡', rarity: 'epic', tier: 4, shop: false },
-  { id: 23, name: 'Землетрясение', type: 'spell', cost: 5, effect: { damage: 8 }, icon: '🌋', rarity: 'legendary', tier: 5, shop: false },
+  { id: 10, name: 'Дракон', type: 'creature', cost: 6, atk: 6, hp: 6, icon: '🐉', rarity: 'legendary', tier: 5, shop: false, doubleStrike: true },
   { id: 24, name: 'Король', type: 'creature', cost: 7, atk: 7, hp: 8, effect: { heal: 4 }, icon: '👑', rarity: 'legendary', tier: 5, shop: false },
-  { id: 25, name: 'Титан', type: 'creature', cost: 8, atk: 8, hp: 10, icon: '🗿', rarity: 'legendary', tier: 5, shop: false },
-  { id: 26, name: 'Щит веры', type: 'spell', cost: 2, effect: { heal: 4 }, icon: '🛡️', rarity: 'rare', tier: 3, shop: false },
+  { id: 25, name: 'Титан', type: 'creature', cost: 8, atk: 8, hp: 10, icon: '🗿', rarity: 'legendary', tier: 5, shop: false, armor: 2 },
+  { id: 23, name: 'Землетрясение', type: 'spell', cost: 5, effect: { damage: 8 }, icon: '🌋', rarity: 'legendary', tier: 5, shop: false },
+  { id: 38, name: 'Тёмный жрец', type: 'creature', cost: 3, atk: 2, hp: 4, effect: { heal: 2 }, icon: '🕯️', rarity: 'rare', tier: 3, shop: false },
+  { id: 39, name: 'Всадник', type: 'creature', cost: 4, atk: 5, hp: 3, icon: '🐎', rarity: 'rare', tier: 3, shop: false },
+  { id: 40, name: 'Баллиста', type: 'siege', cost: 3, atk: 4, hp: 2, icon: '🏹', rarity: 'common', tier: 2, shop: false },
+  { id: 41, name: 'Арбалетчик', type: 'creature', cost: 2, atk: 3, hp: 1, icon: '🎯', rarity: 'common', tier: 2, shop: false },
+  { id: 42, name: 'Королевский гвардеец', type: 'creature', cost: 4, atk: 4, hp: 4, icon: '💂', rarity: 'rare', tier: 3, shop: false, armor: 1 },
+  { id: 43, name: 'Паладин', type: 'creature', cost: 5, atk: 4, hp: 6, effect: { heal: 3 }, icon: '✝️', rarity: 'epic', tier: 4, shop: false },
+  { id: 44, name: 'Щит веры', type: 'spell', cost: 2, effect: { heal: 4 }, icon: '🛡️', rarity: 'rare', tier: 3, shop: false },
+  { id: 45, name: 'Ассасин', type: 'creature', cost: 3, atk: 4, hp: 2, icon: '🥷', rarity: 'epic', tier: 4, shop: false, doubleStrike: true },
+  { id: 46, name: 'Ледяной шар', type: 'spell', cost: 4, effect: { damage: 5 }, icon: '❄️', rarity: 'epic', tier: 4, shop: false },
 ];
 
 const RARITY_PRICE = { common: 50, rare: 150, epic: 300, legendary: 600 };
@@ -42,21 +55,60 @@ const CHESTS = {
 const TIER_LABEL = { 1: 'I', 2: 'II', 3: 'III', 4: 'IV', 5: 'V' };
 const MAX_DECK_SIZE = 30;
 const MAX_LEVEL = 5;
-const STORAGE_KEY = 'feudal_battle_profile_v12';
+const STORAGE_KEY = 'feudal_battle_profile_v13';
+
+// Кампания: боссы
+const CAMPAIGN = [
+  { id: 1, name: 'Разбойничий лорд', hp: 25, reward: 80, icon: '🏴‍☠️' },
+  { id: 2, name: 'Барон-предатель', hp: 32, reward: 120, icon: '🏰' },
+  { id: 3, name: 'Тёмный жрец', hp: 38, reward: 180, icon: '🕯️' },
+  { id: 4, name: 'Король-тиран', hp: 45, reward: 250, icon: '👑' },
+  { id: 5, name: 'Древний дракон', hp: 55, reward: 400, icon: '🐉' },
+];
 
 let profile = null;
 let state = null;
 let selectedAttacker = null;
 let selectedSpell = null;
 
-// ===== Стоимость улучшения: ×5 за уровень (5, 25, 125, 625) =====
+// Арена
+let arena = null;
+
+// Звуки (WebAudio, без файлов)
+let audioCtx = null;
+function beep(freq = 440, dur = 0.08, type = 'square', gain = 0.05) {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.value = freq;
+    g.gain.value = gain;
+    osc.connect(g); g.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + dur);
+  } catch (e) {}
+}
+function sfxAttack() { beep(220, 0.06, 'sawtooth', 0.04); }
+function sfxWin() { beep(523, 0.1, 'triangle'); setTimeout(() => beep(659, 0.1, 'triangle'), 100); setTimeout(() => beep(784, 0.15, 'triangle'), 200); }
+function sfxLose() { beep(196, 0.2, 'sawtooth', 0.05); }
+function sfxChest() { beep(660, 0.08, 'triangle'); setTimeout(() => beep(880, 0.1, 'triangle'), 80); }
+function sfxCard() { beep(440, 0.05, 'square', 0.03); }
+
+// ===== Прокачка: 3 / 6 / 12 / 24 =====
 function upgradeCost(level) {
-  return Math.pow(5, level);
+  return 3 * Math.pow(2, level - 1);
 }
 
 function todayStr() {
   const d = new Date();
   return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+}
+function weekStr() {
+  const d = new Date();
+  const onejan = new Date(d.getFullYear(), 0, 1);
+  const week = Math.ceil((((d - onejan) / 86400000) + onejan.getDay() + 1) / 7);
+  return `${d.getFullYear()}-W${week}`;
 }
 
 function makeDailyQuests() {
@@ -64,6 +116,13 @@ function makeDailyQuests() {
     { id: 'wins', title: 'Победи в 2 боях', desc: 'Одержи 2 победы', target: 2, progress: 0, reward: 80, claimed: false },
     { id: 'plays', title: 'Разыграй 15 карт', desc: 'Сыграй 15 карт за день', target: 15, progress: 0, reward: 60, claimed: false },
     { id: 'chest', title: 'Открой 1 сундук', desc: 'Открой любой сундук', target: 1, progress: 0, reward: 50, claimed: false },
+  ];
+}
+function makeWeeklyQuests() {
+  return [
+    { id: 'wins10', title: 'Победи в 10 боях', desc: 'Одержи 10 побед за неделю', target: 10, progress: 0, reward: 300, claimed: false },
+    { id: 'arena3', title: 'Арена: 3 победы', desc: 'Выиграй 3 боя на арене', target: 3, progress: 0, reward: 250, claimed: false },
+    { id: 'campaign1', title: 'Пройди босса', desc: 'Победи любого босса кампании', target: 1, progress: 0, reward: 200, claimed: false },
   ];
 }
 
@@ -88,6 +147,9 @@ function createDefaultProfile() {
     dailyDate: todayStr(),
     dailyClaimed: false,
     quests: makeDailyQuests(),
+    weekDate: weekStr(),
+    weeklyQuests: makeWeeklyQuests(),
+    campaignProgress: 0,
   };
 }
 
@@ -109,6 +171,7 @@ function loadProfile() {
       if (p.deck.length === 0) p.deck = def.deck;
       if (typeof p.wins !== 'number') p.wins = 0;
       if (typeof p.losses !== 'number') p.losses = 0;
+      if (typeof p.campaignProgress !== 'number') p.campaignProgress = 0;
 
       if (p.dailyDate !== todayStr()) {
         p.dailyDate = todayStr();
@@ -116,6 +179,13 @@ function loadProfile() {
         p.quests = makeDailyQuests();
       }
       if (!Array.isArray(p.quests)) p.quests = makeDailyQuests();
+
+      if (p.weekDate !== weekStr()) {
+        p.weekDate = weekStr();
+        p.weeklyQuests = makeWeeklyQuests();
+      }
+      if (!Array.isArray(p.weeklyQuests)) p.weeklyQuests = makeWeeklyQuests();
+
       return p;
     }
   } catch (e) {}
@@ -127,21 +197,20 @@ function saveProfile() {
 }
 
 function questProgress(id, n = 1) {
-  const q = profile.quests.find(x => x.id === id);
+  const all = [...profile.quests, ...profile.weeklyQuests];
+  const q = all.find(x => x.id === id);
   if (q && !q.claimed) {
     q.progress = Math.min(q.target, q.progress + n);
     saveProfile();
   }
 }
 
-// ===== Сила ×3 за уровень =====
+// ===== Статистика с уровнем и способностями =====
 function calcScaledStats(base, lvl) {
-  const mult = Math.pow(3, lvl - 1);
-
+  const mult = Math.pow(2, lvl - 1);
   const eff = base.effect ? Object.fromEntries(
     Object.entries(base.effect).map(([k, v]) => [k, Math.max(1, Math.round(v * mult))])
   ) : undefined;
-
   return {
     atk: base.atk ? Math.max(1, Math.round(base.atk * mult)) : 0,
     hp: base.hp ? Math.max(1, Math.round(base.hp * mult)) : 0,
@@ -160,7 +229,6 @@ function makeBattleCard(baseId, levelOverride) {
   if (!base) return null;
   const lvl = levelOverride || (profile.levels && profile.levels[baseId]) || 1;
   const scaled = calcScaledStats(base, lvl);
-
   return {
     ...base,
     baseId: base.id,
@@ -177,9 +245,12 @@ function makeBattleCard(baseId, levelOverride) {
 function cardDescription(card) {
   const parts = [];
   if (card.taunt) parts.push('🛡️ Щит: пока стоит, лорд не получает урон.');
+  if (card.armor) parts.push(`🛡 Броня: получает на ${card.armor} меньше урона.`);
+  if (card.doubleStrike) parts.push('⚡ Двойной удар: может атаковать дважды.');
   if (card.effect?.heal) parts.push(`Лечит лорда на ${card.effect.heal} при выходе.`);
   if (card.effect?.damage) parts.push(`Наносит ${card.effect.damage} урона цели.`);
   if (card.effect?.damageEnemy) parts.push(`При выходе наносит ${card.effect.damageEnemy} урона врагу.`);
+  if (card.effect?.buffAll) parts.push(`Даёт +${card.effect.buffAll} к атаке всем существам.`);
   if (card.type === 'spell') parts.push('Заклинание: выберите цель после розыгрыша.');
   return parts.join(' ') || 'Обычная карта.';
 }
@@ -192,7 +263,6 @@ function buildDeckFromProfile() {
   const deck = [];
   const deckCounts = {};
   profile.deck.forEach(id => { deckCounts[id] = (deckCounts[id] || 0) + 1; });
-
   CARDS.forEach(c => {
     const owned = profile.collection[c.id] || 0;
     const wanted = deckCounts[c.id] || 0;
@@ -202,7 +272,6 @@ function buildDeckFromProfile() {
       if (bc) deck.push(bc);
     }
   });
-
   if (deck.length === 0) {
     CARDS.filter(c => c.shop).forEach(c => {
       const bc = makeBattleCard(c.id);
@@ -212,10 +281,12 @@ function buildDeckFromProfile() {
   return deck;
 }
 
-function buildEnemyDeck() {
+function buildEnemyDeck(levelBoost = 0) {
   const deck = [];
   CARDS.forEach(c => {
-    const lvl = Math.random() < 0.25 ? 2 : 1;
+    let lvl = Math.random() < 0.25 ? 2 : 1;
+    lvl += levelBoost;
+    if (lvl > MAX_LEVEL) lvl = MAX_LEVEL;
     const bc1 = makeBattleCard(c.id, lvl);
     const bc2 = makeBattleCard(c.id, lvl);
     if (bc1) deck.push(bc1);
@@ -233,7 +304,7 @@ function shuffle(arr) {
 }
 
 function reshuffleDeck(player) {
-  const baseDeck = player.isAI ? buildEnemyDeck() : buildDeckFromProfile();
+  const baseDeck = player.isAI ? buildEnemyDeck(state ? (state.enemyLevelBoost || 0) : 0) : buildDeckFromProfile();
   player.deck.push(...shuffle(baseDeck));
   log(`${player.name}: колода перемешана заново`);
 }
@@ -242,8 +313,7 @@ function drawCard(player, n = 1) {
   for (let i = 0; i < n; i++) {
     if (player.deck.length === 0) reshuffleDeck(player);
     if (player.deck.length === 0) break;
-    const card = player.deck.pop();
-    player.hand.push(card);
+    player.hand.push(player.deck.pop());
   }
 }
 
@@ -257,6 +327,7 @@ function showMenu() {
   state = null;
   selectedAttacker = null;
   selectedSpell = null;
+  arena = null;
   updateMenuStats();
   showScreen('menu-screen');
 
@@ -292,17 +363,25 @@ function updateMenuStats() {
   document.getElementById('quests-badge').textContent = `${doneCount}/3`;
 }
 
-function startGame() {
+function startGame(enemyHp = 30, enemyName = 'Лорд-соперник', enemyBoost = 0) {
   selectedAttacker = null;
   selectedSpell = null;
   const player = createPlayer('Вы');
-  const enemy = createPlayer('Соперник', true);
+  const enemy = createPlayer(enemyName, true);
+  enemy.hp = enemyHp;
+  enemy.maxHp = enemyHp;
   player.deck = shuffle(buildDeckFromProfile());
-  enemy.deck = buildEnemyDeck();
-  state = { player, enemy, turn: 'player', turnCount: 1, gameOver: false };
+  enemy.deck = buildEnemyDeck(enemyBoost);
+  state = {
+    player, enemy,
+    turn: 'player', turnCount: 1, gameOver: false,
+    enemyLevelBoost: enemyBoost,
+    mode: 'quick',
+  };
   drawCard(player, 4);
   drawCard(enemy, 4);
   document.getElementById('log').innerHTML = '';
+  document.getElementById('enemy-name').textContent = enemyName;
   showScreen('battle-screen');
   log('Битва начинается!');
   render();
@@ -315,10 +394,18 @@ function getTauntCreature(player) {
   return player.board.find(c => c.taunt && c.currentHp > 0) || null;
 }
 
+function applyDamage(target, dmg) {
+  const armor = target.armor || 0;
+  const real = Math.max(0, dmg - armor);
+  target.currentHp -= real;
+  return real;
+}
+
 function playCard(player, card, index) {
   if (!canPlay(player, card)) return;
   player.gold -= card.cost;
   player.hand.splice(index, 1);
+  sfxCard();
 
   if (card.type === 'spell') {
     if (card.effect?.damage) {
@@ -331,6 +418,10 @@ function playCard(player, card, index) {
     if (card.effect?.heal) {
       player.hp = Math.min(30, player.hp + card.effect.heal);
       log(`«${card.name}» лечит на ${card.effect.heal}!`);
+    }
+    if (card.effect?.buffAll) {
+      player.board.forEach(c => { c.atk += card.effect.buffAll; });
+      log(`«${card.name}» даёт +${card.effect.buffAll} атаки всем вашим существам!`);
     }
   } else {
     player.board.push({ ...card, hasAttacked: false });
@@ -359,8 +450,8 @@ function resolveSpell(targetOwner, targetCard) {
   if (targetOwner === 'lord') {
     const taunt = getTauntCreature(enemyOwner);
     if (taunt) {
-      taunt.currentHp -= card.effect.damage;
-      log(`🛡️ «${card.name}» бьёт Крепость на ${card.effect.damage} (осталось ${Math.max(0, taunt.currentHp)})`);
+      const dealt = applyDamage(taunt, card.effect.damage);
+      log(`🛡️ «${card.name}» бьёт Крепость на ${dealt} (осталось ${Math.max(0, taunt.currentHp)})`);
       if (taunt.currentHp <= 0) {
         enemyOwner.board = enemyOwner.board.filter(c => c !== taunt);
         log('💥 Крепость пала!');
@@ -370,8 +461,8 @@ function resolveSpell(targetOwner, targetCard) {
       log(`«${card.name}» наносит ${card.effect.damage} урона лорду!`);
     }
   } else if (targetCard) {
-    targetCard.currentHp -= card.effect.damage;
-    log(`«${card.name}» бьёт ${targetCard.name} на ${card.effect.damage}`);
+    const dealt = applyDamage(targetCard, card.effect.damage);
+    log(`«${card.name}» бьёт ${targetCard.name} на ${dealt}`);
     if (targetCard.currentHp <= 0) {
       enemyOwner.board = enemyOwner.board.filter(c => c !== targetCard);
       log(`${targetCard.name} погибает`);
@@ -387,10 +478,64 @@ function checkWin() {
   if (state.player.hp <= 0 || state.enemy.hp <= 0) {
     state.gameOver = true;
     const win = state.enemy.hp <= 0;
+    sfxWin();
+    if (!win) sfxLose();
+
+    if (state.mode === 'arena') {
+      if (win) arena.wins++;
+      else arena.losses++;
+      if (arena.wins >= 5 || arena.losses >= 2) {
+        // Арена завершена
+        const reward = arena.wins * 60 + (arena.wins >= 5 ? 300 : 0);
+        profile.gold += reward;
+        if (arena.wins >= 3) questProgress('arena3', 1);
+        saveProfile();
+        document.getElementById('game-over-title').textContent = arena.wins >= 5 ? '🏆 Арена пройдена!' : 'Арена завершена';
+        document.getElementById('game-over-text').textContent = `Побед: ${arena.wins}, поражений: ${arena.losses}. Награда: ${reward} 🪙`;
+        document.getElementById('restart').textContent = 'В меню';
+        document.getElementById('restart').dataset.mode = 'menu';
+        document.getElementById('to-menu').style.display = 'none';
+      } else {
+        document.getElementById('game-over-title').textContent = win ? 'Победа на арене!' : 'Поражение';
+        document.getElementById('game-over-text').textContent = `Побед: ${arena.wins}/5 · Поражений: ${arena.losses}/2`;
+        document.getElementById('restart').textContent = 'Продолжить драфт';
+        document.getElementById('restart').dataset.mode = 'arena-next';
+        document.getElementById('to-menu').style.display = 'block';
+      }
+      document.getElementById('game-over').classList.remove('hidden');
+      return;
+    }
+
+    if (state.mode === 'campaign') {
+      if (win) {
+        const boss = CAMPAIGN.find(b => b.id === state.campaignBossId);
+        profile.gold += boss.reward;
+        if (state.campaignBossId === profile.campaignProgress + 1) {
+          profile.campaignProgress = state.campaignBossId;
+        }
+        questProgress('campaign1', 1);
+        saveProfile();
+        document.getElementById('game-over-title').textContent = 'Босс повержен!';
+        document.getElementById('game-over-text').textContent = `Награда: +${boss.reward} 🪙`;
+      } else {
+        profile.losses += 1;
+        saveProfile();
+        document.getElementById('game-over-title').textContent = 'Поражение';
+        document.getElementById('game-over-text').textContent = 'Босс оказался сильнее...';
+      }
+      document.getElementById('restart').textContent = 'В меню';
+      document.getElementById('restart').dataset.mode = 'menu';
+      document.getElementById('to-menu').style.display = 'none';
+      document.getElementById('game-over').classList.remove('hidden');
+      return;
+    }
+
+    // Обычный бой
     if (win) {
       profile.wins += 1;
       profile.gold += 50;
       questProgress('wins', 1);
+      questProgress('wins10', 1);
     } else {
       profile.losses += 1;
       profile.gold += 15;
@@ -401,6 +546,9 @@ function checkWin() {
     document.getElementById('game-over-text').textContent = win
       ? `Ваш лорд одолел врага! +50 🪙 (всего: ${profile.gold})`
       : `Ваш лорд пал в бою... +15 🪙 (всего: ${profile.gold})`;
+    document.getElementById('restart').textContent = 'Ещё раз';
+    document.getElementById('restart').dataset.mode = 'restart';
+    document.getElementById('to-menu').style.display = 'block';
     document.getElementById('game-over').classList.remove('hidden');
   }
 }
@@ -419,10 +567,11 @@ function selectAttacker(card) {
 function attackEnemyCreature(target) {
   if (!selectedAttacker) return;
   const attacker = selectedAttacker;
-  target.currentHp -= attacker.atk;
-  attacker.currentHp -= target.atk;
+  sfxAttack();
+  const dealtToTarget = applyDamage(target, attacker.atk);
+  const dealtToAttacker = applyDamage(attacker, target.atk);
   attacker.hasAttacked = true;
-  log(`${attacker.name} (${attacker.atk}) атакует ${target.name}`);
+  log(`${attacker.name} (${attacker.atk}) атакует ${target.name} (${dealtToTarget})`);
 
   if (target.currentHp <= 0) {
     state.enemy.board = state.enemy.board.filter(c => c !== target);
@@ -440,11 +589,12 @@ function attackEnemyLord() {
   if (!selectedAttacker) return;
   const attacker = selectedAttacker;
   const taunt = getTauntCreature(state.enemy);
+  sfxAttack();
 
   if (taunt) {
-    taunt.currentHp -= attacker.atk;
+    const dealt = applyDamage(taunt, attacker.atk);
     attacker.hasAttacked = true;
-    log(`🛡️ ${attacker.name} (${attacker.atk}) бьёт Крепость (${Math.max(0, taunt.currentHp)} HP) вместо лорда!`);
+    log(`🛡️ ${attacker.name} (${attacker.atk}) бьёт Крепость на ${dealt} (${Math.max(0, taunt.currentHp)} HP) вместо лорда!`);
     if (taunt.currentHp <= 0) {
       state.enemy.board = state.enemy.board.filter(c => c !== taunt);
       log('💥 Крепость пала! Теперь лорд уязвим.');
@@ -479,7 +629,6 @@ function enemyTurn() {
 
   let playedThisTurn = 0;
   const MAX_AI_PLAYS = 2;
-
   let playable = enemy.hand.map((c, i) => ({ c, i }))
     .filter(({ c }) => enemy.gold >= c.cost)
     .sort((a, b) => b.c.cost - a.c.cost);
@@ -499,8 +648,8 @@ function enemyTurn() {
     if (!enemy.board.includes(c) || c.atk <= 0) return;
     const playerTaunt = getTauntCreature(state.player);
     if (playerTaunt) {
-      playerTaunt.currentHp -= c.atk;
-      log(`🛡️ ${c.name} бьёт вашу Крепость (${Math.max(0, playerTaunt.currentHp)} HP)`);
+      const dealt = applyDamage(playerTaunt, c.atk);
+      log(`🛡️ ${c.name} бьёт вашу Крепость на ${dealt} (${Math.max(0, playerTaunt.currentHp)} HP)`);
       if (playerTaunt.currentHp <= 0) {
         state.player.board = state.player.board.filter(x => x !== playerTaunt);
         log('💥 Ваша Крепость пала!');
@@ -529,7 +678,7 @@ function enemyTurn() {
 function render() {
   if (!state) return;
   const { player, enemy } = state;
-  document.getElementById('enemy-hp').style.width = `${(enemy.hp / 30) * 100}%`;
+  document.getElementById('enemy-hp').style.width = `${(enemy.hp / enemy.maxHp) * 100}%`;
   document.getElementById('enemy-hp-text').textContent = enemy.hp;
   document.getElementById('enemy-gold').textContent = enemy.gold;
   document.getElementById('player-hp').style.width = `${(player.hp / 30) * 100}%`;
@@ -554,7 +703,7 @@ function render() {
 
   const enemyLordPanel = document.getElementById('enemy-lord-panel');
   if (enemyLordPanel) {
-  enemyLordPanel.classList.toggle('protected', !!getTauntCreature(enemy));
+    enemyLordPanel.classList.toggle('protected', !!getTauntCreature(enemy));
   }
 
   const logEl = document.getElementById('log');
@@ -606,19 +755,13 @@ function renderBoardCard(card, owner) {
   if (owner === 'player') {
     el.addEventListener('click', (e) => {
       e.stopPropagation();
-      if (selectedSpell) {
-        resolveSpell('creature', null);
-        return;
-      }
+      if (selectedSpell) { resolveSpell('creature', null); return; }
       selectAttacker(card);
     });
   } else {
     el.addEventListener('click', (e) => {
       e.stopPropagation();
-      if (selectedSpell) {
-        resolveSpell('creature', card);
-        return;
-      }
+      if (selectedSpell) { resolveSpell('creature', card); return; }
       if (selectedAttacker) attackEnemyCreature(card);
       else openCardDetail(card, true);
     });
@@ -645,10 +788,7 @@ function renderHandCard(card, idx) {
   `;
   el.addEventListener('click', () => {
     if (state.turn !== 'player' || state.gameOver) return;
-    if (!playable) {
-      openCardDetail(card, true);
-      return;
-    }
+    if (!playable) { openCardDetail(card, true); return; }
     playCard(state.player, card, idx);
   });
   return el;
@@ -685,7 +825,7 @@ function openCardDetail(card, readonly = false) {
   const content = document.getElementById('card-detail-content');
 
   const statLine = base.type === 'spell'
-    ? `<div class="card-detail-stats"><span>✨ эффект: ${stats.effect?.damage ?? stats.effect?.heal ?? 0}</span></div>`
+    ? `<div class="card-detail-stats"><span>✨ эффект: ${stats.effect?.damage ?? stats.effect?.heal ?? stats.effect?.buffAll ?? 0}</span></div>`
     : `<div class="card-detail-stats"><span class="atk">⚔ ${stats.atk}</span><span class="hp">❤ ${stats.hp}</span></div>`;
 
   content.innerHTML = `
@@ -716,8 +856,7 @@ function openCardDetail(card, readonly = false) {
 
   modal.classList.remove('hidden');
 
-  const close = () => modal.classList.add('hidden');
-  document.getElementById('detail-close').onclick = close;
+  document.getElementById('detail-close').onclick = () => modal.classList.add('hidden');
 
   const buyBtn = document.getElementById('detail-buy');
   if (buyBtn) buyBtn.onclick = () => {
@@ -742,11 +881,9 @@ function openCardDetail(card, readonly = false) {
   const deckBtn = document.getElementById('detail-deck');
   if (deckBtn) deckBtn.onclick = () => {
     const idx = profile.deck.indexOf(base.id);
-    if (idx !== -1) {
-      profile.deck.splice(idx, 1);
-    } else {
-      if (inDeck >= owned) return;
-      if (profile.deck.length >= MAX_DECK_SIZE) return;
+    if (idx !== -1) profile.deck.splice(idx, 1);
+    else {
+      if (inDeck >= owned || profile.deck.length >= MAX_DECK_SIZE) return;
       profile.deck.push(base.id);
     }
     saveProfile();
@@ -774,22 +911,18 @@ function renderCollection() {
   document.getElementById('collection-gold').textContent = profile.gold;
   const list = document.getElementById('collection-list');
   list.innerHTML = '';
-
   [1, 2, 3].forEach(n => {
     const btn = document.getElementById(`open-chest-${n}`);
     btn.disabled = profile.gold < CHESTS[n].price;
   });
-
   const sorted = [...CARDS].sort((a, b) => a.tier - b.tier || a.cost - b.cost);
-
   sorted.forEach(card => {
     const owned = profile.collection[card.id] || 0;
     const lvl = profile.levels[card.id] || 1;
     const stats = getCardStats(card);
     const statsText = card.type === 'spell'
-      ? `эффект ${stats.effect?.damage ?? stats.effect?.heal ?? 0}`
+      ? `эффект ${stats.effect?.damage ?? stats.effect?.heal ?? stats.effect?.buffAll ?? 0}`
       : `${stats.atk}/${stats.hp}`;
-
     const item = document.createElement('div');
     item.className = 'collection-item';
     item.innerHTML = `
@@ -813,9 +946,9 @@ function openChest(n) {
   const cfg = CHESTS[n];
   if (!cfg || profile.gold < cfg.price) return;
   profile.gold -= cfg.price;
+  sfxChest();
 
   const raritiesOrder = { common: 0, rare: 1, epic: 2, legendary: 3 };
-
   let pool = CARDS.map(c => {
     let weight = 1;
     if (c.rarity === 'common') weight = 10;
@@ -825,11 +958,9 @@ function openChest(n) {
     weight /= c.tier;
     return { card: c, weight };
   });
-
   if (cfg.guarantee) {
     pool = pool.filter(x => raritiesOrder[x.card.rarity] >= raritiesOrder[cfg.guarantee]);
   }
-
   const total = pool.reduce((s, x) => s + x.weight, 0);
   let r = Math.random() * total;
   let chosen = pool[0].card;
@@ -837,7 +968,6 @@ function openChest(n) {
     r -= x.weight;
     if (r <= 0) { chosen = x.card; break; }
   }
-
   profile.collection[chosen.id] = (profile.collection[chosen.id] || 0) + 1;
   questProgress('chest', 1);
   saveProfile();
@@ -875,9 +1005,7 @@ function renderDeck() {
   updateDeckCount();
   const list = document.getElementById('deck-list');
   list.innerHTML = '';
-
   const sorted = [...CARDS].sort((a, b) => a.tier - b.tier || a.cost - b.cost);
-
   sorted.forEach(card => {
     const owned = profile.collection[card.id] || 0;
     if (owned <= 0) return;
@@ -885,9 +1013,8 @@ function renderDeck() {
     const lvl = profile.levels[card.id] || 1;
     const stats = getCardStats(card);
     const statsText = card.type === 'spell'
-      ? `эффект ${stats.effect?.damage ?? stats.effect?.heal ?? 0}`
+      ? `эффект ${stats.effect?.damage ?? stats.effect?.heal ?? stats.effect?.buffAll ?? 0}`
       : `${stats.atk}/${stats.hp}`;
-
     const item = document.createElement('div');
     item.className = 'collection-item';
     item.innerHTML = `
@@ -904,7 +1031,6 @@ function renderDeck() {
     `;
     const btn = item.querySelector('button');
     btn.disabled = !inDeck && (inDeck >= owned || profile.deck.length >= MAX_DECK_SIZE);
-
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
       if (inDeck > 0) {
@@ -916,7 +1042,6 @@ function renderDeck() {
       saveProfile();
       renderDeck();
     });
-
     item.addEventListener('click', () => openCardDetail(card, false));
     list.appendChild(item);
   });
@@ -934,66 +1059,235 @@ function closeQuests() {
 function renderQuests() {
   const list = document.getElementById('quests-list');
   list.innerHTML = '';
-  profile.quests.forEach((q) => {
-    const done = q.progress >= q.target;
+
+  const block = (title, quests) => {
+    const h = document.createElement('div');
+    h.style.cssText = 'color:var(--gold);font-size:14px;margin:8px 0 4px;font-weight:bold;';
+    h.textContent = title;
+    list.appendChild(h);
+    quests.forEach(q => {
+      const done = q.progress >= q.target;
+      const item = document.createElement('div');
+      item.className = `quest-item ${done ? 'done' : ''} ${q.claimed ? 'claimed' : ''}`;
+      item.innerHTML = `
+        <div class="quest-title">${q.title}</div>
+        <div class="quest-desc">${q.desc}</div>
+        <div class="quest-desc">Прогресс: ${q.progress}/${q.target}</div>
+        <div class="quest-reward">Награда: ${q.reward} 🪙</div>
+        <button class="quest-btn" ${done && !q.claimed ? '' : 'disabled'}>
+          ${q.claimed ? 'Получено' : done ? 'Забрать' : 'В процессе'}
+        </button>
+      `;
+      item.querySelector('.quest-btn').addEventListener('click', () => {
+        if (!done || q.claimed) return;
+        q.claimed = true;
+        profile.gold += q.reward;
+        saveProfile();
+        renderQuests();
+        updateMenuStats();
+      });
+      list.appendChild(item);
+    });
+  };
+
+  block('Ежедневные', profile.quests);
+  block('Еженедельные', profile.weeklyQuests);
+}
+
+// ===== Арена (драфт) =====
+function openArena() {
+  if (!arena) {
+    arena = { wins: 0, losses: 0, deck: [] };
+    arena.nextChoices = rollArenaChoices();
+  }
+  document.getElementById('arena-modal').classList.remove('hidden');
+  renderArena();
+}
+function closeArena() {
+  document.getElementById('arena-modal').classList.add('hidden');
+  arena = null;
+  updateMenuStats();
+}
+
+function rollArenaChoices() {
+  const pool = [...CARDS];
+  const res = [];
+  for (let i = 0; i < 3; i++) {
+    const idx = Math.floor(Math.random() * pool.length);
+    res.push(pool.splice(idx, 1)[0]);
+  }
+  return res;
+}
+
+function renderArena() {
+  document.getElementById('arena-wins').textContent = arena.wins;
+  document.getElementById('arena-losses').textContent = arena.losses;
+  const list = document.getElementById('arena-list');
+  list.innerHTML = '';
+
+  if (arena.wins >= 5 || arena.losses >= 2) {
+    list.innerHTML = `<div style="color:var(--gold);text-align:center;padding:20px;">Арена завершена. Побед: ${arena.wins}, поражений: ${arena.losses}.</div>`;
+    return;
+  }
+
+  if (arena.deck.length >= 12) {
+    const startBtn = document.createElement('button');
+    startBtn.className = 'menu-big-btn';
+    startBtn.textContent = `Начать бой (колода ${arena.deck.length})`;
+    startBtn.addEventListener('click', () => {
+      document.getElementById('arena-modal').classList.add('hidden');
+      startArenaBattle();
+    });
+    list.appendChild(startBtn);
+    return;
+  }
+
+  arena.nextChoices.forEach(card => {
+    const lvl = profile.levels[card.id] || 1;
+    const stats = getCardStats(card);
+    const statsText = card.type === 'spell'
+      ? `эффект ${stats.effect?.damage ?? stats.effect?.heal ?? stats.effect?.buffAll ?? 0}`
+      : `${stats.atk}/${stats.hp}`;
     const item = document.createElement('div');
-    item.className = `quest-item ${done ? 'done' : ''} ${q.claimed ? 'claimed' : ''}`;
+    item.className = 'collection-item';
     item.innerHTML = `
-      <div class="quest-title">${q.title}</div>
-      <div class="quest-desc">${q.desc}</div>
-      <div class="quest-desc">Прогресс: ${q.progress}/${q.target}</div>
-      <div class="quest-reward">Награда: ${q.reward} 🪙</div>
-      <button class="quest-btn" ${done && !q.claimed ? '' : 'disabled'}>
-        ${q.claimed ? 'Получено' : done ? 'Забрать' : 'В процессе'}
-      </button>
+      <div class="icon">${card.icon}</div>
+      <div class="info">
+        <b>${card.name} <span class="tier-tag">Тир ${TIER_LABEL[card.tier]}</span></b>
+        ${statsText} · стоимость ${card.cost}
+      </div>
+      <button>Выбрать</button>
     `;
-    item.querySelector('.quest-btn').addEventListener('click', () => {
-      if (!done || q.claimed) return;
-      q.claimed = true;
-      profile.gold += q.reward;
-      saveProfile();
-      renderQuests();
-      updateMenuStats();
+    item.querySelector('button').addEventListener('click', () => {
+      arena.deck.push(card.id);
+      arena.nextChoices = rollArenaChoices();
+      renderArena();
     });
     list.appendChild(item);
   });
 }
 
+function startArenaBattle() {
+  selectedAttacker = null;
+  selectedSpell = null;
+  const player = createPlayer('Вы');
+  const enemy = createPlayer('Соперник', true);
+  const deck = arena.deck.map(id => makeBattleCard(id)).filter(Boolean);
+  player.deck = shuffle(deck);
+  enemy.deck = buildEnemyDeck(1);
+  state = {
+    player, enemy,
+    turn: 'player', turnCount: 1, gameOver: false,
+    enemyLevelBoost: 1,
+    mode: 'arena',
+  };
+  drawCard(player, 4);
+  drawCard(enemy, 4);
+  document.getElementById('log').innerHTML = '';
+  document.getElementById('enemy-name').textContent = 'Арена: соперник';
+  showScreen('battle-screen');
+  log('Бой на арене!');
+  render();
+}
+
+// ===== Кампания =====
+function openCampaign() {
+  document.getElementById('campaign-modal').classList.remove('hidden');
+  renderCampaign();
+}
+function closeCampaign() {
+  document.getElementById('campaign-modal').classList.add('hidden');
+}
+
+function renderCampaign() {
+  const list = document.getElementById('campaign-list');
+  list.innerHTML = '';
+  CAMPAIGN.forEach(boss => {
+    const unlocked = boss.id <= profile.campaignProgress + 1;
+    const defeated = boss.id <= profile.campaignProgress;
+    const item = document.createElement('div');
+    item.className = 'collection-item';
+    item.innerHTML = `
+      <div class="icon">${boss.icon}</div>
+      <div class="info">
+        <b>${boss.name}</b>
+        HP: ${boss.hp} · Награда: ${boss.reward} 🪙
+        <div class="price">${defeated ? 'Побеждён' : unlocked ? 'Доступен' : 'Заблокирован'}</div>
+      </div>
+      <button ${unlocked && !defeated ? '' : 'disabled'}>В бой</button>
+    `;
+    item.querySelector('button').addEventListener('click', () => {
+      document.getElementById('campaign-modal').classList.add('hidden');
+      startCampaignBattle(boss);
+    });
+    list.appendChild(item);
+  });
+}
+
+function startCampaignBattle(boss) {
+  selectedAttacker = null;
+  selectedSpell = null;
+  const player = createPlayer('Вы');
+  const enemy = createPlayer(boss.name, true);
+  enemy.hp = boss.hp;
+  enemy.maxHp = boss.hp;
+  player.deck = shuffle(buildDeckFromProfile());
+  enemy.deck = buildEnemyDeck(Math.min(2, boss.id - 1));
+  state = {
+    player, enemy,
+    turn: 'player', turnCount: 1, gameOver: false,
+    enemyLevelBoost: Math.min(2, boss.id - 1),
+    mode: 'campaign',
+    campaignBossId: boss.id,
+  };
+  drawCard(player, 4);
+  drawCard(enemy, 4);
+  document.getElementById('log').innerHTML = '';
+  document.getElementById('enemy-name').textContent = boss.name;
+  showScreen('battle-screen');
+  log(`Бой с боссом: ${boss.name}!`);
+  render();
+}
+
+// ===== Старт =====
 document.addEventListener('DOMContentLoaded', () => {
   profile = loadProfile();
 
-  document.getElementById('btn-battle').addEventListener('click', startGame);
+  document.getElementById('btn-battle').addEventListener('click', () => startGame());
   document.getElementById('btn-deck').addEventListener('click', openDeck);
   document.getElementById('btn-collection').addEventListener('click', openCollection);
   document.getElementById('btn-quests').addEventListener('click', openQuests);
+  document.getElementById('btn-arena').addEventListener('click', openArena);
+  document.getElementById('btn-campaign').addEventListener('click', openCampaign);
 
   document.getElementById('btn-back-menu').addEventListener('click', showMenu);
   document.getElementById('to-menu').addEventListener('click', showMenu);
 
   document.getElementById('end-turn').addEventListener('click', endPlayerTurn);
-  document.getElementById('restart').addEventListener('click', () => {
+
+  document.getElementById('restart').addEventListener('click', (e) => {
+    const mode = e.target.dataset.mode || 'restart';
     document.getElementById('game-over').classList.add('hidden');
+    if (mode === 'menu') { showMenu(); return; }
+    if (mode === 'arena-next') { startArenaBattle(); return; }
+    if (state && state.mode === 'campaign') { showMenu(); return; }
     startGame();
   });
 
   document.getElementById('close-collection').addEventListener('click', closeCollection);
   document.getElementById('close-deck').addEventListener('click', closeDeck);
   document.getElementById('close-quests').addEventListener('click', closeQuests);
+  document.getElementById('close-arena').addEventListener('click', closeArena);
+  document.getElementById('close-campaign').addEventListener('click', closeCampaign);
 
   document.getElementById('open-chest-1').addEventListener('click', () => openChest(1));
   document.getElementById('open-chest-2').addEventListener('click', () => openChest(2));
   document.getElementById('open-chest-3').addEventListener('click', () => openChest(3));
 
-  const enemyLordPanel = document.getElementById('enemy-lord-panel');
-  enemyLordPanel.addEventListener('click', (e) => {
+  document.getElementById('enemy-lord-panel').addEventListener('click', (e) => {
     e.stopPropagation();
-    if (selectedSpell) {
-      resolveSpell('lord', null);
-      return;
-    }
-    if (selectedAttacker) {
-      attackEnemyLord();
-    }
+    if (selectedSpell) { resolveSpell('lord', null); return; }
+    if (selectedAttacker) attackEnemyLord();
   });
 
   showMenu();
