@@ -1,0 +1,215 @@
+:root {
+  --bg: #1e1712;
+  --parchment: #e8d9b5;
+  --parchment-dark: #c9b78a;
+  --border: #5a4630;
+  --gold: #e0b84c;
+  --danger: #b33a3a;
+  --success: #4a8f4a;
+  --text: #2b2118;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: 100%;
+  background: var(--bg);
+  color: var(--parchment);
+  font-family: 'Cinzel', 'Times New Roman', serif;
+  overflow: hidden;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  max-width: 480px;
+  margin: 0 auto;
+  background: radial-gradient(circle at center, #2a2017, #120d09);
+}
+
+/* HUD */
+.hud {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  background: rgba(0,0,0,0.45);
+  border-bottom: 1px solid var(--border);
+}
+.hud.bottom {
+  border-bottom: none;
+  border-top: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+.lord {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+}
+.lord-name { font-size: 12px; opacity: 0.8; }
+.hp-bar {
+  width: 90px;
+  height: 12px;
+  background: #3a2a1c;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.hp-fill {
+  height: 100%;
+  transition: width 0.3s ease;
+}
+.hp-fill.enemy { background: var(--danger); }
+.hp-fill.player { background: var(--success); }
+.gold {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+  color: var(--gold);
+}
+.end-turn {
+  background: var(--gold);
+  color: #1e1712;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-weight: bold;
+  font-family: inherit;
+  cursor: pointer;
+  font-size: 13px;
+}
+.end-turn:active { transform: scale(0.96); }
+
+/* Поле */
+.board {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 8px;
+  gap: 6px;
+  min-height: 0;
+}
+.side {
+  display: flex;
+  gap: 6px;
+  min-height: 90px;
+  padding: 4px;
+  background: rgba(0,0,0,0.25);
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+  overflow-x: auto;
+}
+.log {
+  flex: 1;
+  min-height: 20px;
+  max-height: 40px;
+  overflow-y: auto;
+  font-size: 11px;
+  opacity: 0.7;
+  text-align: center;
+  line-height: 1.3;
+}
+
+/* Карты */
+.card {
+  flex: 0 0 80px;
+  width: 80px;
+  height: 110px;
+  background: var(--parchment);
+  color: var(--text);
+  border: 2px solid var(--border);
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px;
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s;
+  position: relative;
+}
+.card:active { transform: scale(0.95); }
+.card.played { cursor: default; opacity: 0.9; }
+.card.dim { opacity: 0.45; filter: grayscale(0.6); }
+.card .cost {
+  position: absolute;
+  top: -6px;
+  left: -6px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--gold);
+  color: #1e1712;
+  font-size: 12px;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--border);
+}
+.card .name {
+  font-size: 9px;
+  text-align: center;
+  font-weight: bold;
+  line-height: 1.1;
+  margin-top: 6px;
+}
+.card .icon { font-size: 26px; }
+.card .stats {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  font-size: 11px;
+  font-weight: bold;
+  padding: 0 2px;
+}
+.card .atk { color: var(--danger); }
+.card .hp { color: var(--success); }
+.card.creature { border-color: #7a5c3a; }
+.card.spell { border-color: #5a4a8a; }
+.card.siege { border-color: #8a5a3a; }
+.card.attacked { box-shadow: 0 0 8px 2px var(--gold); }
+
+/* Рука */
+.hand-area {
+  padding: 6px 8px;
+  background: rgba(0,0,0,0.35);
+  border-top: 1px solid var(--border);
+}
+.hand {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 6px 2px;
+  min-height: 120px;
+  align-items: flex-end;
+}
+
+/* Модалка */
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+}
+.modal.hidden { display: none; }
+.modal-box {
+  background: var(--parchment);
+  color: var(--text);
+  padding: 24px;
+  border-radius: 12px;
+  border: 3px solid var(--border);
+  text-align: center;
+  max-width: 80%;
+}
+.modal-box h2 { margin-bottom: 8px; }
+.modal-box p { margin-bottom: 16px; font-size: 14px; }
