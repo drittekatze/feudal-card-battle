@@ -42,7 +42,7 @@ const CHESTS = {
 const TIER_LABEL = { 1: 'I', 2: 'II', 3: 'III', 4: 'IV', 5: 'V' };
 const MAX_DECK_SIZE = 30;
 const MAX_LEVEL = 5;
-const STORAGE_KEY = 'feudal_battle_profile_v9';
+const STORAGE_KEY = 'feudal_battle_profile_v10';
 
 let profile = null;
 let state = null;
@@ -131,6 +131,7 @@ function questProgress(id, n = 1) {
   }
 }
 
+// ===== Характеристики с учётом уровня =====
 function getCardStats(card) {
   const lvl = (profile.levels && profile.levels[card.id]) || 1;
   const mult = Math.pow(1.25, lvl - 1);
@@ -158,6 +159,30 @@ function getCardStats(card) {
   };
 }
 
+function makeBattleCard(baseId, levelOverride) {
+  const base = CARDS.find(c => c.id === baseId);
+  if (!base) return null;
+  const lvl = levelOverride || (profile.levels && profile.levels[baseId]) || 1;
+  const mult = Math.pow(1.25, lvl - 1);
+  const eff = base.effect ? Object.fromEntries(
+    Object.entries(base.effect).map(([k, v]) => [k, Math.max(1, Math.round(v * mult))])
+  ) : undefined;
+  const atk = base.atk ? Math.max(1, Math.round(base.atk * mult)) : 0;
+  const hp = base.hp ? Math.max(1, Math.round(base.hp * mult)) : 0;
+
+  return {
+    ...base,
+    baseId: base.id,
+    atk,
+    hp,
+    currentHp: hp,
+    effect: eff,
+    level: lvl,
+    instanceId: Math.random().toString(36).slice(2),
+    hasAttacked: false,
+  };
+}
+
 function cardDescription(card) {
   const parts = [];
   if (card.taunt) parts.push('🛡️ Щит: пока стоит, лорд не получает урон.');
@@ -181,16 +206,16 @@ function buildDeckFromProfile() {
     const owned = profile.collection[c.id] || 0;
     const wanted = deckCounts[c.id] || 0;
     const count = Math.min(owned, wanted);
-    const stats = getCardStats(c);
     for (let i = 0; i < count; i++) {
-      deck.push({ ...stats, instanceId: Math.random().toString(36).slice(2), currentHp: stats.hp, hasAttacked: false });
+      const bc = makeBattleCard(c.id);
+      if (bc) deck.push(bc);
     }
   });
 
   if (deck.length === 0) {
     CARDS.filter(c => c.shop).forEach(c => {
-      const stats = getCardStats(c);
-      deck.push({ ...stats, instanceId: Math.random().toString(36).slice(2), currentHp: stats.hp, hasAttacked: false });
+      const bc = makeBattleCard(c.id);
+      if (bc) deck.push(bc);
     });
   }
   return deck;
@@ -200,19 +225,10 @@ function buildEnemyDeck() {
   const deck = [];
   CARDS.forEach(c => {
     const lvl = Math.random() < 0.25 ? 2 : 1;
-    const mult = Math.pow(1.25, lvl - 1);
-    const eff = c.effect ? Object.fromEntries(
-      Object.entries(c.effect).map(([k, v]) => [k, Math.max(1, Math.round(v * mult))])
-    ) : undefined;
-    const stats = {
-      ...c,
-      atk: c.atk ? Math.max(1, Math.round(c.atk * mult)) : 0,
-      hp: c.hp ? Math.max(1, Math.round(c.hp * mult)) : 0,
-      effect: eff,
-      level: lvl,
-    };
-    deck.push({ ...stats, instanceId: Math.random().toString(36).slice(2), currentHp: stats.hp, hasAttacked: false });
-    deck.push({ ...stats, instanceId: Math.random().toString(36).slice(2), currentHp: stats.hp, hasAttacked: false });
+    const bc1 = makeBattleCard(c.id, lvl);
+    const bc2 = makeBattleCard(c.id, lvl);
+    if (bc1) deck.push(bc1);
+    if (bc2) deck.push(bc2);
   });
   return shuffle(deck);
 }
@@ -225,13 +241,19 @@ function shuffle(arr) {
   return arr;
 }
 
+function reshuffleDeck(player) {
+  const baseDeck = player.isAI ? buildEnemyDeck() : buildDeckFromProfile();
+  player.deck.push(...shuffle(baseDeck));
+  log(`${player.name}: колода перемешана заново`);
+}
+
 function drawCard(player, n = 1) {
   for (let i = 0; i < n; i++) {
+    if (player.deck.length === 0) {
+      reshuffleDeck(player);
+    }
     if (player.deck.length === 0) break;
     const card = player.deck.pop();
-    card.instanceId = Math.random().toString(36).slice(2);
-    card.currentHp = card.hp;
-    card.hasAttacked = false;
     player.hand.push(card);
   }
 }
@@ -299,7 +321,6 @@ function startGame() {
 
 function canPlay(player, card) { return player.gold >= card.cost; }
 
-// ===== ЩИТ (Крепость) =====
 function getTauntCreature(player) {
   if (!player || !Array.isArray(player.board)) return null;
   return player.board.find(c => c.taunt && c.currentHp > 0) || null;
@@ -412,7 +433,7 @@ function attackEnemyCreature(target) {
   target.currentHp -= attacker.atk;
   attacker.currentHp -= target.atk;
   attacker.hasAttacked = true;
-  log(`${attacker.name} атакует ${target.name}`);
+  log(`${attacker.name} (${attacker.atk}) атакует ${target.name}`);
 
   if (target.currentHp <= 0) {
     state.enemy.board = state.enemy.board.filter(c => c !== target);
@@ -434,7 +455,7 @@ function attackEnemyLord() {
   if (taunt) {
     taunt.currentHp -= attacker.atk;
     attacker.hasAttacked = true;
-    log(`🛡️ ${attacker.name} бьёт Крепость (${Math.max(0, taunt.currentHp)} HP) вместо лорда!`);
+    log(`🛡️ ${attacker.name} (${attacker.atk}) бьёт Крепость (${Math.max(0, taunt.currentHp)} HP) вместо лорда!`);
     if (taunt.currentHp <= 0) {
       state.enemy.board = state.enemy.board.filter(c => c !== taunt);
       log('💥 Крепость пала! Теперь лорд уязвим.');
@@ -446,7 +467,7 @@ function attackEnemyLord() {
 
   state.enemy.hp = Math.max(0, state.enemy.hp - attacker.atk);
   attacker.hasAttacked = true;
-  log(`${attacker.name} бьёт лорда на ${attacker.atk}`);
+  log(`${attacker.name} (${attacker.atk}) бьёт лорда на ${attacker.atk}`);
   selectedAttacker = null;
   checkWin();
   render();
@@ -660,7 +681,7 @@ function updateDeckCount() {
 }
 
 function openCardDetail(card, readonly = false) {
-  const base = CARDS.find(c => c.id === card.id) || card;
+  const base = CARDS.find(c => c.id === (card.baseId || card.id)) || card;
   const stats = getCardStats(base);
   const lvl = (profile.levels && profile.levels[base.id]) || 1;
   const owned = profile.collection[base.id] || 0;
