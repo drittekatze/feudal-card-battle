@@ -29,6 +29,7 @@ html, body {
   max-width: 480px;
   margin: 0 auto;
   background: radial-gradient(circle at center, #2a2017, #120d09);
+  position: relative;
 }
 
 .hud {
@@ -252,12 +253,13 @@ html, body {
 
 .collection-modal {
   position: fixed;
-  inset: 0;
-  background: rgba(0,0,0,0.85);
-  z-index: 20;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.92);
+  z-index: 100;
   display: flex;
   flex-direction: column;
   padding: 12px;
+  overflow: hidden;
 }
 .collection-modal.hidden { display: none; }
 .collection-header {
@@ -265,6 +267,7 @@ html, body {
   justify-content: space-between;
   align-items: center;
   margin-bottom: 8px;
+  flex-shrink: 0;
 }
 .collection-header h2 { font-size: 18px; color: var(--gold); }
 .collection-close {
@@ -272,17 +275,20 @@ html, body {
   color: #1e1712;
   border: none;
   border-radius: 6px;
-  padding: 6px 10px;
+  padding: 8px 14px;
   font-family: inherit;
   font-weight: bold;
+  font-size: 13px;
   cursor: pointer;
 }
+.collection-close:active { transform: scale(0.96); }
 .collection-list {
   flex: 1;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 6px;
+  padding-bottom: 20px;
 }
 .collection-item {
   display: flex;
@@ -303,7 +309,7 @@ html, body {
   color: #1e1712;
   border: none;
   border-radius: 6px;
-  padding: 6px 8px;
+  padding: 6px 10px;
   font-family: inherit;
   font-weight: bold;
   font-size: 12px;
@@ -317,4 +323,5 @@ html, body {
   font-size: 14px;
   margin-bottom: 8px;
   text-align: right;
+  flex-shrink: 0;
 }
