@@ -49,10 +49,8 @@ let state = null;
 let selectedAttacker = null;
 let selectedSpell = null;
 
-// ===== Прокачка =====
 function upgradeCost(level) { return 5 * Math.pow(2, level - 1); }
 
-// ===== Профиль =====
 function todayStr() {
   const d = new Date();
   return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
@@ -109,7 +107,6 @@ function loadProfile() {
       if (typeof p.wins !== 'number') p.wins = 0;
       if (typeof p.losses !== 'number') p.losses = 0;
 
-      // ежедневный сброс
       if (p.dailyDate !== todayStr()) {
         p.dailyDate = todayStr();
         p.dailyClaimed = false;
@@ -134,7 +131,6 @@ function questProgress(id, n = 1) {
   }
 }
 
-// ===== Характеристики карты с уровнем =====
 function getCardStats(card) {
   const lvl = (profile.levels && profile.levels[card.id]) || 1;
   const mult = Math.pow(1.25, lvl - 1);
@@ -240,7 +236,6 @@ function drawCard(player, n = 1) {
   }
 }
 
-// ===== Экраны =====
 function showScreen(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
   document.getElementById(id).classList.remove('hidden');
@@ -254,7 +249,6 @@ function showMenu() {
   updateMenuStats();
   showScreen('menu-screen');
 
-  // Ежедневная награда за вход
   if (!profile.dailyClaimed) {
     profile.dailyClaimed = true;
     profile.gold += 100;
@@ -305,7 +299,9 @@ function startGame() {
 
 function canPlay(player, card) { return player.gold >= card.cost; }
 
+// ===== ЩИТ (Крепость) =====
 function getTauntCreature(player) {
+  if (!player || !Array.isArray(player.board)) return null;
   return player.board.find(c => c.taunt && c.currentHp > 0) || null;
 }
 
@@ -316,14 +312,12 @@ function playCard(player, card, index) {
 
   if (card.type === 'spell') {
     if (card.effect?.damage) {
-      // Заклинание с уроном требует выбора цели
       selectedSpell = { card, owner: player };
       log(`«${card.name}»: выберите цель (лорд или существо)`);
       if (player === state.player) questProgress('plays', 1);
       render();
       return;
     }
-    // Заклинание лечения — сразу
     if (card.effect?.heal) {
       player.hp = Math.min(30, player.hp + card.effect.heal);
       log(`«${card.name}» лечит на ${card.effect.heal}!`);
@@ -356,10 +350,10 @@ function resolveSpell(targetOwner, targetCard) {
     const taunt = getTauntCreature(enemyOwner);
     if (taunt) {
       taunt.currentHp -= card.effect.damage;
-      log(`«${card.name}» бьёт Крепость на ${card.effect.damage} (осталось ${taunt.currentHp})`);
+      log(`🛡️ «${card.name}» бьёт Крепость на ${card.effect.damage} (осталось ${Math.max(0, taunt.currentHp)})`);
       if (taunt.currentHp <= 0) {
         enemyOwner.board = enemyOwner.board.filter(c => c !== taunt);
-        log('Крепость пала!');
+        log('💥 Крепость пала!');
       }
     } else {
       enemyOwner.hp = Math.max(0, enemyOwner.hp - card.effect.damage);
@@ -440,10 +434,10 @@ function attackEnemyLord() {
   if (taunt) {
     taunt.currentHp -= attacker.atk;
     attacker.hasAttacked = true;
-    log(`${attacker.name} атакует Крепость (${taunt.currentHp} HP) вместо лорда!`);
+    log(`🛡️ ${attacker.name} бьёт Крепость (${Math.max(0, taunt.currentHp)} HP) вместо лорда!`);
     if (taunt.currentHp <= 0) {
       state.enemy.board = state.enemy.board.filter(c => c !== taunt);
-      log('Крепость пала! Лорд уязвим.');
+      log('💥 Крепость пала! Теперь лорд уязвим.');
     }
     selectedAttacker = null;
     render();
@@ -496,10 +490,10 @@ function enemyTurn() {
     const playerTaunt = getTauntCreature(state.player);
     if (playerTaunt) {
       playerTaunt.currentHp -= c.atk;
-      log(`${c.name} бьёт вашу Крепость (${playerTaunt.currentHp} HP)`);
+      log(`🛡️ ${c.name} бьёт вашу Крепость (${Math.max(0, playerTaunt.currentHp)} HP)`);
       if (playerTaunt.currentHp <= 0) {
         state.player.board = state.player.board.filter(x => x !== playerTaunt);
-        log('Ваша Крепость пала!');
+        log('💥 Ваша Крепость пала!');
       }
     } else {
       state.player.hp = Math.max(0, state.player.hp - c.atk);
@@ -547,6 +541,11 @@ function render() {
   const btn = document.getElementById('end-turn');
   btn.disabled = state.turn !== 'player' || state.gameOver;
   btn.style.opacity = btn.disabled ? 0.5 : 1;
+
+  const enemyLordPanel = document.getElementById('enemy-lord-panel');
+  if (enemyLordPanel) {
+    enemyLordPanel.classList.toggle('protected', !!getTauntCreature(enemy));
+  }
 
   const logEl = document.getElementById('log');
 
@@ -598,7 +597,7 @@ function renderBoardCard(card, owner) {
     el.addEventListener('click', (e) => {
       e.stopPropagation();
       if (selectedSpell) {
-        resolveSpell('creature', null); // заклинание бьёт существо
+        resolveSpell('creature', null);
         return;
       }
       selectAttacker(card);
@@ -660,7 +659,6 @@ function updateDeckCount() {
   if (modalCount) modalCount.textContent = profile.deck.length;
 }
 
-// ===== Детали карты =====
 function openCardDetail(card, readonly = false) {
   const base = CARDS.find(c => c.id === card.id) || card;
   const stats = getCardStats(base);
@@ -753,7 +751,6 @@ function refreshOpenLists() {
   updateMenuStats();
 }
 
-// ===== Коллекция =====
 function openCollection() {
   document.getElementById('collection-modal').classList.remove('hidden');
   renderCollection();
@@ -802,7 +799,6 @@ function renderCollection() {
   });
 }
 
-// ===== Сундуки =====
 function openChest(n) {
   const cfg = CHESTS[n];
   if (!cfg || profile.gold < cfg.price) return;
@@ -856,7 +852,6 @@ function showChestResult(card, cfg) {
   modal.querySelector('button').addEventListener('click', () => modal.remove());
 }
 
-// ===== Колода =====
 function openDeck() {
   document.getElementById('deck-modal').classList.remove('hidden');
   renderDeck();
@@ -917,7 +912,6 @@ function renderDeck() {
   });
 }
 
-// ===== Квесты =====
 function openQuests() {
   document.getElementById('quests-modal').classList.remove('hidden');
   renderQuests();
@@ -930,7 +924,7 @@ function closeQuests() {
 function renderQuests() {
   const list = document.getElementById('quests-list');
   list.innerHTML = '';
-  profile.quests.forEach((q, i) => {
+  profile.quests.forEach((q) => {
     const done = q.progress >= q.target;
     const item = document.createElement('div');
     item.className = `quest-item ${done ? 'done' : ''} ${q.claimed ? 'claimed' : ''}`;
@@ -955,7 +949,6 @@ function renderQuests() {
   });
 }
 
-// ===== Старт =====
 document.addEventListener('DOMContentLoaded', () => {
   profile = loadProfile();
 
@@ -981,12 +974,16 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('open-chest-2').addEventListener('click', () => openChest(2));
   document.getElementById('open-chest-3').addEventListener('click', () => openChest(3));
 
-  document.getElementById('enemy-lord-panel').addEventListener('click', () => {
+  const enemyLordPanel = document.getElementById('enemy-lord-panel');
+  enemyLordPanel.addEventListener('click', (e) => {
+    e.stopPropagation();
     if (selectedSpell) {
       resolveSpell('lord', null);
       return;
     }
-    if (selectedAttacker) attackEnemyLord();
+    if (selectedAttacker) {
+      attackEnemyLord();
+    }
   });
 
   showMenu();
