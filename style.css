@@ -39,22 +39,9 @@ html, body {
 .screen.hidden { display: none; }
 
 /* ===== МЕНЮ ===== */
-.menu-header {
-  text-align: center;
-  padding: 40px 16px 20px;
-}
-.menu-header h1 {
-  font-size: 26px;
-  color: var(--gold);
-  text-shadow: 0 2px 6px #000;
-  margin-bottom: 4px;
-}
-.subtitle {
-  font-size: 12px;
-  opacity: 0.7;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-}
+.menu-header { text-align: center; padding: 36px 16px 16px; }
+.menu-header h1 { font-size: 26px; color: var(--gold); text-shadow: 0 2px 6px #000; margin-bottom: 4px; }
+.subtitle { font-size: 12px; opacity: 0.7; letter-spacing: 2px; text-transform: uppercase; }
 
 .menu-profile {
   display: flex;
@@ -65,28 +52,15 @@ html, body {
   border: 1px solid var(--border);
   border-radius: 10px;
 }
-.stat {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-}
-.stat-label {
-  font-size: 10px;
-  opacity: 0.6;
-  text-transform: uppercase;
-}
-.stat-value {
-  font-size: 16px;
-  color: var(--gold);
-  font-weight: bold;
-}
+.stat { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.stat-label { font-size: 10px; opacity: 0.6; text-transform: uppercase; }
+.stat-value { font-size: 16px; color: var(--gold); font-weight: bold; }
 
 .menu-buttons {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 24px 20px;
+  gap: 10px;
+  padding: 16px 20px;
   flex: 1;
   justify-content: center;
 }
@@ -95,9 +69,9 @@ html, body {
   color: #1e1712;
   border: 2px solid #a87f2a;
   border-radius: 12px;
-  padding: 16px;
+  padding: 14px;
   font-family: inherit;
-  font-size: 18px;
+  font-size: 17px;
   font-weight: bold;
   cursor: pointer;
   transition: transform 0.15s;
@@ -108,8 +82,17 @@ html, body {
   background: transparent;
   color: var(--parchment);
   border: 2px solid var(--border);
-  font-size: 15px;
-  padding: 13px;
+  font-size: 14px;
+  padding: 11px;
+}
+.badge {
+  display: inline-block;
+  margin-left: 6px;
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 8px;
+  background: #8a2a2a;
+  color: #fff;
 }
 
 /* ===== БОЙ ===== */
@@ -138,14 +121,7 @@ html, body {
   cursor: pointer;
   flex-shrink: 0;
 }
-.back-btn:active { transform: scale(0.94); }
-
-.lord {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex: 1;
-}
+.lord { display: flex; align-items: center; gap: 6px; flex: 1; cursor: pointer; }
 .lord-name { font-size: 12px; opacity: 0.8; }
 .hp-bar {
   width: 90px;
@@ -155,19 +131,10 @@ html, body {
   border-radius: 6px;
   overflow: hidden;
 }
-.hp-fill {
-  height: 100%;
-  transition: width 0.3s ease;
-}
+.hp-fill { height: 100%; transition: width 0.3s ease; }
 .hp-fill.enemy { background: var(--danger); }
 .hp-fill.player { background: var(--success); }
-.gold {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 14px;
-  color: var(--gold);
-}
+.gold { display: flex; align-items: center; gap: 4px; font-size: 14px; color: var(--gold); }
 .end-turn {
   background: var(--gold);
   color: #1e1712;
@@ -204,7 +171,7 @@ html, body {
 .log {
   flex: 1;
   min-height: 20px;
-  max-height: 60px;
+  max-height: 70px;
   overflow-y: auto;
   font-size: 11px;
   opacity: 0.8;
@@ -231,7 +198,7 @@ html, body {
   position: relative;
 }
 .card:active { transform: scale(0.95); }
-.card.played { cursor: default; opacity: 0.9; }
+.card.played { cursor: pointer; opacity: 0.9; }
 .card.dim { opacity: 0.45; filter: grayscale(0.6); }
 
 .card .cost {
@@ -251,7 +218,6 @@ html, body {
   border: 2px solid var(--border);
   z-index: 2;
 }
-
 .card .tier-badge {
   position: absolute;
   top: -6px;
@@ -269,7 +235,6 @@ html, body {
   border: 2px solid var(--border);
   z-index: 2;
 }
-
 .card .level-stars {
   position: absolute;
   bottom: -6px;
@@ -284,7 +249,13 @@ html, body {
   z-index: 2;
   white-space: nowrap;
 }
-
+.card .taunt-badge {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  font-size: 14px;
+  z-index: 2;
+}
 .card .name {
   font-size: 9px;
   text-align: center;
@@ -315,7 +286,6 @@ html, body {
 .tier-4 { border-color: #8a4a9f; }
 .tier-5 { border-color: #e0b84c; }
 
-/* ===== РУКА ===== */
 .hand-area {
   padding: 6px 8px;
   background: rgba(0,0,0,0.35);
@@ -339,20 +309,22 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 10;
+  z-index: 120;
 }
 .modal.hidden { display: none; }
 .modal-box {
   background: var(--parchment);
   color: var(--text);
-  padding: 24px;
+  padding: 20px;
   border-radius: 12px;
   border: 3px solid var(--border);
   text-align: center;
-  max-width: 80%;
+  max-width: 86%;
+  max-height: 80dvh;
+  overflow-y: auto;
 }
 .modal-box h2 { margin-bottom: 8px; }
-.modal-box p { margin-bottom: 16px; font-size: 14px; }
+.modal-box p { margin-bottom: 10px; font-size: 14px; }
 .menu-link-btn {
   display: block;
   width: 100%;
@@ -377,7 +349,7 @@ html, body {
   50% { opacity: 0.5; }
 }
 
-/* ===== КОЛЛЕКЦИЯ И КОЛОДА ===== */
+/* ===== КОЛЛЕКЦИЯ / КОЛОДА / КВЕСТЫ ===== */
 .collection-modal {
   position: fixed;
   top: 0; left: 0; right: 0; bottom: 0;
@@ -389,7 +361,6 @@ html, body {
   overflow: hidden;
 }
 .collection-modal.hidden { display: none; }
-
 .collection-header {
   display: flex;
   justify-content: space-between;
@@ -398,7 +369,6 @@ html, body {
   flex-shrink: 0;
 }
 .collection-header h2 { font-size: 18px; color: var(--gold); }
-
 .collection-close {
   background: var(--gold);
   color: #1e1712;
@@ -410,8 +380,6 @@ html, body {
   font-size: 13px;
   cursor: pointer;
 }
-.collection-close:active { transform: scale(0.96); }
-
 .collection-list {
   flex: 1;
   overflow-y: auto;
@@ -420,7 +388,6 @@ html, body {
   gap: 6px;
   padding-bottom: 20px;
 }
-
 .collection-item {
   display: flex;
   align-items: center;
@@ -430,12 +397,12 @@ html, body {
   border-radius: 8px;
   padding: 6px 8px;
   border: 2px solid var(--border);
+  cursor: pointer;
 }
 .collection-item .icon { font-size: 24px; width: 32px; text-align: center; }
 .collection-item .info { flex: 1; font-size: 12px; }
 .collection-item .info b { display: block; font-size: 13px; }
 .collection-item .price { font-size: 12px; color: #8a6a1a; }
-
 .collection-item button {
   background: var(--gold);
   color: #1e1712;
@@ -456,8 +423,77 @@ html, body {
   text-align: right;
   flex-shrink: 0;
 }
-
+.chest-row {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 10px;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
 .chest-btn {
+  flex: 1;
+  min-width: 100px;
+  background: var(--gold);
+  color: #1e1712;
+  border: none;
+  border-radius: 8px;
+  padding: 8px;
+  font-family: inherit;
+  font-weight: bold;
+  font-size: 12px;
+  cursor: pointer;
+}
+.chest-btn:disabled { opacity: 0.4; }
+.chest-btn.gold { background: #d9a43a; }
+.chest-btn.diamond { background: #7ab8e0; }
+
+.deck-toggle { background: var(--gold); color: #1e1712; }
+.deck-toggle.in-deck { background: var(--success); color: #fff; }
+
+.collection-item .tier-tag,
+.collection-item .level-tag,
+.chest-only-tag {
+  display: inline-block;
+  font-size: 10px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  margin-left: 4px;
+  vertical-align: middle;
+}
+.collection-item .tier-tag { background: #3a2a1c; color: var(--gold); }
+.collection-item .level-tag { background: #2a4a2a; color: #9fdf9f; }
+.chest-only-tag { background: #8a2a2a; color: #fff; }
+
+.upgrade-btn { background: #4a8f4a !important; color: #fff !important; }
+.upgrade-btn:disabled { opacity: 0.4; }
+
+/* ===== ДЕТАЛИ КАРТЫ ===== */
+.card-detail-box { min-width: 260px; }
+.card-detail-icon { font-size: 64px; margin: 6px 0; }
+.card-detail-name { font-size: 18px; font-weight: bold; margin-bottom: 4px; }
+.card-detail-tags { margin-bottom: 8px; }
+.card-detail-stats {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  font-size: 15px;
+  font-weight: bold;
+  margin-bottom: 8px;
+}
+.card-detail-stats .atk { color: var(--danger); }
+.card-detail-stats .hp { color: var(--success); }
+.card-detail-desc {
+  font-size: 12px;
+  opacity: 0.8;
+  margin-bottom: 12px;
+  line-height: 1.4;
+}
+.card-detail-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.detail-btn {
   background: var(--gold);
   color: #1e1712;
   border: none;
@@ -465,59 +501,38 @@ html, body {
   padding: 10px;
   font-family: inherit;
   font-weight: bold;
-  font-size: 14px;
+  font-size: 13px;
   cursor: pointer;
-  margin-bottom: 10px;
-  flex-shrink: 0;
 }
-.chest-btn:disabled { opacity: 0.4; }
+.detail-btn:disabled { opacity: 0.4; }
+.detail-btn.close { background: #b0a080; }
 
-.deck-toggle {
+/* ===== КВЕСТЫ ===== */
+.quest-item {
+  background: var(--parchment);
+  color: var(--text);
+  border-radius: 8px;
+  padding: 10px;
+  border: 2px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.quest-item.done { border-color: var(--success); }
+.quest-item.claimed { opacity: 0.6; }
+.quest-title { font-weight: bold; font-size: 13px; }
+.quest-desc { font-size: 11px; opacity: 0.8; }
+.quest-reward { font-size: 12px; color: #8a6a1a; }
+.quest-btn {
+  align-self: flex-end;
   background: var(--gold);
   color: #1e1712;
+  border: none;
+  border-radius: 6px;
+  padding: 5px 10px;
+  font-family: inherit;
+  font-weight: bold;
+  font-size: 12px;
+  cursor: pointer;
 }
-.deck-toggle.in-deck {
-  background: var(--success);
-  color: #fff;
-}
-
-/* ===== ТЕГИ В СПИСКАХ ===== */
-.collection-item .tier-tag {
-  display: inline-block;
-  font-size: 10px;
-  padding: 1px 5px;
-  border-radius: 4px;
-  background: #3a2a1c;
-  color: var(--gold);
-  margin-left: 4px;
-  vertical-align: middle;
-}
-.collection-item .level-tag {
-  display: inline-block;
-  font-size: 10px;
-  padding: 1px 5px;
-  border-radius: 4px;
-  background: #2a4a2a;
-  color: #9fdf9f;
-  margin-left: 4px;
-  vertical-align: middle;
-}
-.chest-only-tag {
-  display: inline-block;
-  font-size: 10px;
-  padding: 1px 5px;
-  border-radius: 4px;
-  background: #8a2a2a;
-  color: #fff;
-  margin-left: 4px;
-  vertical-align: middle;
-}
-
-/* ===== КНОПКА УЛУЧШЕНИЯ ===== */
-.upgrade-btn {
-  background: #4a8f4a !important;
-  color: #fff !important;
-}
-.upgrade-btn:disabled {
-  opacity: 0.4;
-}
+.quest-btn:disabled { opacity: 0.4; }
