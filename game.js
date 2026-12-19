@@ -22,27 +22,20 @@ const RARITY_PRICE = {
 
 const MAX_DECK_SIZE = 30;
 const CHEST_PRICE = 100;
-
-const STORAGE_KEY = 'feudal_battle_profile_v3';
+const STORAGE_KEY = 'feudal_battle_profile_v4';
 
 let profile = null;
 let state = null;
 let selectedAttacker = null;
 
 function createDefaultProfile() {
-  const collection = CARDS.reduce((acc, c) => {
-    acc[c.id] = 1;
-    return acc;
-  }, {});
-  // Стартовая колода — все базовые карты по 1
-  const deck = CARDS.map(c => c.id);
-  return {
-    gold: 500,
-    wins: 0,
-    losses: 0,
-    collection,
-    deck,
-  };
+  const collection = {};
+  const deck = [];
+  CARDS.forEach(c => {
+    collection[c.id] = 1;
+    deck.push(c.id);
+  });
+  return { gold: 500, wins: 0, losses: 0, collection, deck };
 }
 
 function loadProfile() {
@@ -50,11 +43,15 @@ function loadProfile() {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const p = JSON.parse(raw);
-      if (typeof p.gold !== 'number' || isNaN(p.gold) || p.gold < 0) {
-        return createDefaultProfile();
-      }
-      if (!p.collection) p.collection = createDefaultProfile().collection;
-      if (!Array.isArray(p.deck)) p.deck = createDefaultProfile().deck;
+      const def = createDefaultProfile();
+
+      if (typeof p.gold !== 'number' || isNaN(p.gold) || p.gold < 0) return def;
+      if (!p.collection || Object.keys(p.collection).length === 0) p.collection = def.collection;
+      if (!Array.isArray(p.deck) || p.deck.length === 0) p.deck = def.deck;
+
+      p.deck = p.deck.filter(id => (p.collection[id] || 0) > 0);
+      if (p.deck.length === 0) p.deck = def.deck;
+
       if (typeof p.wins !== 'number') p.wins = 0;
       if (typeof p.losses !== 'number') p.losses = 0;
       return p;
@@ -70,25 +67,13 @@ function saveProfile() {
 }
 
 function createPlayer(name, isAI = false) {
-  return {
-    name,
-    isAI,
-    hp: 30,
-    gold: 1,
-    maxGold: 1,
-    deck: [],
-    hand: [],
-    board: [],
-  };
+  return { name, isAI, hp: 30, gold: 1, maxGold: 1, deck: [], hand: [], board: [] };
 }
 
 function buildDeckFromProfile() {
   const deck = [];
-  // Для каждой карты в колоде берём столько копий, сколько есть в коллекции
   const deckCounts = {};
-  profile.deck.forEach(id => {
-    deckCounts[id] = (deckCounts[id] || 0) + 1;
-  });
+  profile.deck.forEach(id => { deckCounts[id] = (deckCounts[id] || 0) + 1; });
 
   CARDS.forEach(c => {
     const owned = profile.collection[c.id] || 0;
@@ -99,13 +84,18 @@ function buildDeckFromProfile() {
     }
   });
 
-  // Если колода пустая — fallback на все карты коллекции
   if (deck.length === 0) {
     CARDS.forEach(c => {
       const count = profile.collection[c.id] || 0;
       for (let i = 0; i < count; i++) {
         deck.push({ ...c, instanceId: Math.random().toString(36).slice(2), currentHp: c.hp, hasAttacked: false });
       }
+    });
+  }
+
+  if (deck.length === 0) {
+    CARDS.slice(0, 6).forEach(c => {
+      deck.push({ ...c, instanceId: Math.random().toString(36).slice(2), currentHp: c.hp, hasAttacked: false });
     });
   }
 
@@ -144,24 +134,18 @@ function startGame() {
   selectedAttacker = null;
   const player = createPlayer('Вы');
   const enemy = createPlayer('Соперник', true);
-
   player.deck = shuffle(buildDeckFromProfile());
   enemy.deck = buildEnemyDeck();
-
   state = { player, enemy, turn: 'player', turnCount: 1, gameOver: false };
-
   drawCard(player, 4);
   drawCard(enemy, 4);
-
   document.getElementById('log').innerHTML = '';
   log('Битва начинается!');
   updateDeckCount();
   render();
 }
 
-function canPlay(player, card) {
-  return player.gold >= card.cost;
-}
+function canPlay(player, card) { return player.gold >= card.cost; }
 
 function playCard(player, card, index) {
   if (!canPlay(player, card)) return;
@@ -172,9 +156,7 @@ function playCard(player, card, index) {
     applySpell(player, card);
   } else {
     player.board.push({ ...card, hasAttacked: false });
-    if (card.effect?.heal) {
-      player.hp = Math.min(30, player.hp + card.effect.heal);
-    }
+    if (card.effect?.heal) player.hp = Math.min(30, player.hp + card.effect.heal);
   }
   log(`${player.name} разыгрывает «${card.name}»`);
   checkWin();
@@ -193,13 +175,8 @@ function checkWin() {
   if (state.player.hp <= 0 || state.enemy.hp <= 0) {
     state.gameOver = true;
     const win = state.enemy.hp <= 0;
-    if (win) {
-      profile.wins += 1;
-      profile.gold += 50;
-    } else {
-      profile.losses += 1;
-      profile.gold += 15;
-    }
+    if (win) { profile.wins += 1; profile.gold += 50; }
+    else { profile.losses += 1; profile.gold += 15; }
     saveProfile();
 
     const profileGoldEl = document.getElementById('profile-gold');
@@ -216,7 +193,6 @@ function checkWin() {
 function selectAttacker(card) {
   if (state.turn !== 'player' || state.gameOver) return;
   if (card.hasAttacked || card.atk <= 0) return;
-
   selectedAttacker = selectedAttacker === card ? null : card;
   render();
 }
@@ -224,13 +200,10 @@ function selectAttacker(card) {
 function attackEnemyCreature(target) {
   if (!selectedAttacker) return;
   const attacker = selectedAttacker;
-
   target.currentHp -= attacker.atk;
   attacker.currentHp -= target.atk;
   attacker.hasAttacked = true;
-
   log(`${attacker.name} атакует ${target.name}`);
-
   if (target.currentHp <= 0) {
     state.enemy.board = state.enemy.board.filter(c => c !== target);
     log(`${target.name} погибает`);
@@ -239,7 +212,6 @@ function attackEnemyCreature(target) {
     state.player.board = state.player.board.filter(c => c !== attacker);
     log(`${attacker.name} погибает`);
   }
-
   selectedAttacker = null;
   render();
 }
@@ -247,11 +219,9 @@ function attackEnemyCreature(target) {
 function attackEnemyLord() {
   if (!selectedAttacker) return;
   const attacker = selectedAttacker;
-
   state.enemy.hp = Math.max(0, state.enemy.hp - attacker.atk);
   attacker.hasAttacked = true;
   log(`${attacker.name} бьёт лорда на ${attacker.atk}`);
-
   selectedAttacker = null;
   checkWin();
   render();
@@ -269,14 +239,12 @@ function endPlayerTurn() {
 function enemyTurn() {
   if (state.gameOver) return;
   const enemy = state.enemy;
-
   const readyToAttack = new Set(enemy.board);
 
   let playedThisTurn = 0;
   const MAX_AI_PLAYS = 2;
 
-  let playable = enemy.hand
-    .map((c, i) => ({ c, i }))
+  let playable = enemy.hand.map((c, i) => ({ c, i }))
     .filter(({ c }) => enemy.gold >= c.cost)
     .sort((a, b) => b.c.cost - a.c.cost);
 
@@ -286,9 +254,7 @@ function enemyTurn() {
     playCard(enemy, c, idx);
     playedThisTurn++;
     if (state.gameOver) return;
-
-    playable = enemy.hand
-      .map((c, i) => ({ c, i }))
+    playable = enemy.hand.map((c, i) => ({ c, i }))
       .filter(({ c }) => enemy.gold >= c.cost)
       .sort((a, b) => b.c.cost - a.c.cost);
   }
@@ -309,9 +275,7 @@ function enemyTurn() {
   state.enemy.maxGold = Math.min(10, state.enemy.maxGold + 1);
   state.player.gold = state.player.maxGold;
   state.enemy.gold = state.enemy.maxGold;
-
   state.player.board.forEach(c => { c.hasAttacked = false; });
-
   drawCard(state.player);
   log(`Ход ${state.turnCount}: ваш ход`);
   render();
@@ -320,15 +284,12 @@ function enemyTurn() {
 function render() {
   if (!state) return;
   const { player, enemy } = state;
-
   document.getElementById('enemy-hp').style.width = `${(enemy.hp / 30) * 100}%`;
   document.getElementById('enemy-hp-text').textContent = enemy.hp;
   document.getElementById('enemy-gold').textContent = enemy.gold;
-
   document.getElementById('player-hp').style.width = `${(player.hp / 30) * 100}%`;
   document.getElementById('player-hp-text').textContent = player.hp;
   document.getElementById('player-gold').textContent = player.gold;
-
   document.getElementById('profile-gold').textContent = profile.gold;
 
   const enemyBoard = document.getElementById('enemy-board');
@@ -348,7 +309,6 @@ function render() {
   btn.style.opacity = btn.disabled ? 0.5 : 1;
 
   const logEl = document.getElementById('log');
-
   if (selectedAttacker) {
     const hint = document.createElement('div');
     hint.className = 'hint';
@@ -371,7 +331,6 @@ function renderBoardCard(card, owner) {
   const el = document.createElement('div');
   const isSelected = selectedAttacker === card;
   const canAct = owner === 'player' && !card.hasAttacked && card.atk > 0 && state.turn === 'player';
-
   el.className = `card played ${card.type}${isSelected ? ' attacked' : ''}${!canAct && owner === 'player' ? ' dim' : ''}`;
   el.innerHTML = `
     <div class="name">${card.name}</div>
@@ -381,13 +340,10 @@ function renderBoardCard(card, owner) {
       <span class="hp">${card.currentHp ?? ''}</span>
     </div>
   `;
-
   if (owner === 'player') {
     el.addEventListener('click', () => selectAttacker(card));
   } else {
-    el.addEventListener('click', () => {
-      if (selectedAttacker) attackEnemyCreature(card);
-    });
+    el.addEventListener('click', () => { if (selectedAttacker) attackEnemyCreature(card); });
   }
   return el;
 }
@@ -430,12 +386,10 @@ function updateDeckCount() {
   if (modalCount) modalCount.textContent = count;
 }
 
-// ===== Коллекция =====
 function openCollection() {
   document.getElementById('collection-modal').classList.remove('hidden');
   renderCollection();
 }
-
 function closeCollection() {
   document.getElementById('collection-modal').classList.add('hidden');
 }
@@ -444,8 +398,6 @@ function renderCollection() {
   document.getElementById('collection-gold').textContent = profile.gold;
   const list = document.getElementById('collection-list');
   list.innerHTML = '';
-
-  // Кнопка сундука
   const chestBtn = document.getElementById('open-chest');
   chestBtn.disabled = profile.gold < CHEST_PRICE;
 
@@ -453,11 +405,7 @@ function renderCollection() {
     const owned = profile.collection[card.id] || 0;
     const price = RARITY_PRICE[card.rarity] || 50;
     const canBuy = profile.gold >= price;
-
-    const statsText = card.type === 'spell'
-      ? `урон ${card.effect?.damage ?? 0}`
-      : `${card.atk}/${card.hp}`;
-
+    const statsText = card.type === 'spell' ? `урон ${card.effect?.damage ?? 0}` : `${card.atk}/${card.hp}`;
     const item = document.createElement('div');
     item.className = 'collection-item';
     item.innerHTML = `
@@ -481,12 +429,9 @@ function renderCollection() {
   });
 }
 
-// ===== Сундук =====
 function openChest() {
   if (profile.gold < CHEST_PRICE) return;
   profile.gold -= CHEST_PRICE;
-
-  // Взвешенный рандом по редкости
   const roll = Math.random();
   let rarity;
   if (roll < 0.6) rarity = 'common';
@@ -496,22 +441,18 @@ function openChest() {
 
   const pool = CARDS.filter(c => c.rarity === rarity);
   const card = pool[Math.floor(Math.random() * pool.length)];
-
   profile.collection[card.id] = (profile.collection[card.id] || 0) + 1;
   saveProfile();
-
   log(`🎁 Из сундука выпал «${card.name}» (${rarity})!`);
   renderCollection();
   render();
   alert(`🎁 Вам выпал «${card.name}»!`);
 }
 
-// ===== Конструктор колоды =====
 function openDeck() {
   document.getElementById('deck-modal').classList.remove('hidden');
   renderDeck();
 }
-
 function closeDeck() {
   document.getElementById('deck-modal').classList.add('hidden');
 }
@@ -524,13 +465,9 @@ function renderDeck() {
   CARDS.forEach(card => {
     const owned = profile.collection[card.id] || 0;
     if (owned <= 0) return;
-
     const inDeck = profile.deck.filter(id => id === card.id).length;
     const canAdd = inDeck < owned && profile.deck.length < MAX_DECK_SIZE;
-
-    const statsText = card.type === 'spell'
-      ? `урон ${card.effect?.damage ?? 0}`
-      : `${card.atk}/${card.hp}`;
+    const statsText = card.type === 'spell' ? `урон ${card.effect?.damage ?? 0}` : `${card.atk}/${card.hp}`;
 
     const item = document.createElement('div');
     item.className = 'collection-item';
@@ -548,7 +485,6 @@ function renderDeck() {
 
     btn.addEventListener('click', () => {
       if (inDeck > 0) {
-        // Убрать одну копию
         const idx = profile.deck.indexOf(card.id);
         if (idx !== -1) profile.deck.splice(idx, 1);
       } else if (canAdd) {
@@ -561,7 +497,6 @@ function renderDeck() {
   });
 }
 
-// ===== Запуск =====
 document.addEventListener('DOMContentLoaded', () => {
   profile = loadProfile();
 
@@ -573,7 +508,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
   document.getElementById('open-collection').addEventListener('click', openCollection);
   document.getElementById('close-collection').addEventListener('click', closeCollection);
-
   document.getElementById('open-chest').addEventListener('click', openChest);
 
   document.getElementById('open-deck').addEventListener('click', openDeck);
