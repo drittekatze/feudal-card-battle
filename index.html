@@ -8,7 +8,6 @@
 </head>
 <body>
   <div id="app">
-    <!-- Верхняя панель: здоровье лорда-соперника -->
     <header class="hud top">
       <div class="lord">
         <span class="lord-name">Лорд-соперник</span>
@@ -20,19 +19,16 @@
       </div>
     </header>
 
-    <!-- Поле боя -->
     <main class="board">
       <div id="enemy-board" class="side enemy-board"></div>
       <div id="log" class="log"></div>
       <div id="player-board" class="side player-board"></div>
     </main>
 
-    <!-- Рука игрока -->
     <section class="hand-area">
       <div id="player-hand" class="hand"></div>
     </section>
 
-    <!-- Нижняя панель: здоровье игрока и кнопка хода -->
     <footer class="hud bottom">
       <div class="lord">
         <span class="lord-name">Ваш лорд</span>
@@ -45,7 +41,6 @@
       <button id="end-turn" class="end-turn">Завершить ход</button>
     </footer>
 
-    <!-- Модальное окно конца игры -->
     <div id="game-over" class="modal hidden">
       <div class="modal-box">
         <h2 id="game-over-title">Победа!</h2>
