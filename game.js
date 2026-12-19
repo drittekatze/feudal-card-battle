@@ -1,16 +1,41 @@
 const CARDS = [
-  { id: 1, name: 'Ополченец', type: 'creature', cost: 1, atk: 1, hp: 1, icon: '🗡️', rarity: 'common' },
-  { id: 2, name: 'Лучник', type: 'creature', cost: 2, atk: 2, hp: 1, icon: '🏹', rarity: 'common' },
-  { id: 3, name: 'Рыцарь', type: 'creature', cost: 3, atk: 3, hp: 3, icon: '🛡️', rarity: 'common' },
-  { id: 4, name: 'Тяжёлый рыцарь', type: 'creature', cost: 5, atk: 5, hp: 5, icon: '⚔️', rarity: 'rare' },
-  { id: 5, name: 'Катапульта', type: 'siege', cost: 4, atk: 4, hp: 2, icon: '🪨', rarity: 'rare' },
-  { id: 6, name: 'Таран', type: 'siege', cost: 3, atk: 3, hp: 4, icon: '🪵', rarity: 'common' },
-  { id: 7, name: 'Огненный шар', type: 'spell', cost: 3, effect: { damage: 4 }, icon: '🔥', rarity: 'rare' },
-  { id: 8, name: 'Лекарь', type: 'creature', cost: 2, atk: 1, hp: 3, effect: { heal: 2 }, icon: '🌿', rarity: 'common' },
-  { id: 9, name: 'Наёмник', type: 'creature', cost: 2, atk: 3, hp: 1, icon: '🪓', rarity: 'common' },
-  { id: 10, name: 'Дракон', type: 'creature', cost: 6, atk: 6, hp: 6, icon: '🐉', rarity: 'legendary' },
-  { id: 11, name: 'Стрела', type: 'spell', cost: 1, effect: { damage: 2 }, icon: '🎯', rarity: 'common' },
-  { id: 12, name: 'Крепость', type: 'creature', cost: 4, atk: 0, hp: 8, icon: '🏰', rarity: 'rare' },
+  // ===== ТИР I =====
+  { id: 1, name: 'Ополченец', type: 'creature', cost: 1, atk: 1, hp: 1, icon: '🗡️', rarity: 'common', tier: 1, shop: true },
+  { id: 2, name: 'Лучник', type: 'creature', cost: 2, atk: 2, hp: 1, icon: '🏹', rarity: 'common', tier: 1, shop: true },
+  { id: 11, name: 'Стрела', type: 'spell', cost: 1, effect: { damage: 2 }, icon: '🎯', rarity: 'common', tier: 1, shop: true },
+
+  // ===== ТИР II =====
+  { id: 3, name: 'Рыцарь', type: 'creature', cost: 3, atk: 3, hp: 3, icon: '🛡️', rarity: 'common', tier: 2, shop: true },
+  { id: 6, name: 'Таран', type: 'siege', cost: 3, atk: 3, hp: 4, icon: '🪵', rarity: 'common', tier: 2, shop: true },
+  { id: 8, name: 'Лекарь', type: 'creature', cost: 2, atk: 1, hp: 3, effect: { heal: 2 }, icon: '🌿', rarity: 'common', tier: 2, shop: true },
+  { id: 9, name: 'Наёмник', type: 'creature', cost: 2, atk: 3, hp: 1, icon: '🪓', rarity: 'common', tier: 2, shop: true },
+
+  // ===== ТИР III =====
+  { id: 5, name: 'Катапульта', type: 'siege', cost: 4, atk: 4, hp: 2, icon: '🪨', rarity: 'rare', tier: 3, shop: true },
+  { id: 7, name: 'Огненный шар', type: 'spell', cost: 3, effect: { damage: 4 }, icon: '🔥', rarity: 'rare', tier: 3, shop: true },
+  { id: 12, name: 'Крепость', type: 'creature', cost: 4, atk: 0, hp: 8, icon: '🏰', rarity: 'rare', tier: 3, shop: true },
+
+  // ===== ТИР IV =====
+  { id: 4, name: 'Тяжёлый рыцарь', type: 'creature', cost: 5, atk: 5, hp: 5, icon: '⚔️', rarity: 'rare', tier: 4, shop: true },
+
+  // ===== ТИР V (только сундуки) =====
+  { id: 10, name: 'Дракон', type: 'creature', cost: 6, atk: 6, hp: 6, icon: '🐉', rarity: 'legendary', tier: 5, shop: false },
+
+  // ===== НОВЫЕ КАРТЫ (только сундуки) =====
+  { id: 13, name: 'Паладин', type: 'creature', cost: 5, atk: 4, hp: 6, effect: { heal: 3 }, icon: '✝️', rarity: 'epic', tier: 4, shop: false },
+  { id: 14, name: 'Королевский гвардеец', type: 'creature', cost: 4, atk: 4, hp: 4, icon: '💂', rarity: 'rare', tier: 3, shop: false },
+  { id: 15, name: 'Осадная башня', type: 'siege', cost: 5, atk: 5, hp: 6, icon: '🗼', rarity: 'epic', tier: 4, shop: false },
+  { id: 16, name: 'Арбалетчик', type: 'creature', cost: 2, atk: 3, hp: 1, icon: '🎯', rarity: 'common', tier: 2, shop: false },
+  { id: 17, name: 'Боевой маг', type: 'creature', cost: 4, atk: 3, hp: 3, effect: { damageEnemy: 2 }, icon: '🧙', rarity: 'epic', tier: 4, shop: false },
+  { id: 18, name: 'Тёмный жрец', type: 'creature', cost: 3, atk: 2, hp: 4, effect: { heal: 2 }, icon: '🕯️', rarity: 'rare', tier: 3, shop: false },
+  { id: 19, name: 'Всадник', type: 'creature', cost: 4, atk: 5, hp: 3, icon: '🐎', rarity: 'rare', tier: 3, shop: false },
+  { id: 20, name: 'Баллиста', type: 'siege', cost: 3, atk: 4, hp: 2, icon: '🏹', rarity: 'common', tier: 2, shop: false },
+  { id: 21, name: 'Грифон', type: 'creature', cost: 5, atk: 5, hp: 4, icon: '🦅', rarity: 'epic', tier: 4, shop: false },
+  { id: 22, name: 'Молния', type: 'spell', cost: 4, effect: { damage: 6 }, icon: '⚡', rarity: 'epic', tier: 4, shop: false },
+  { id: 23, name: 'Землетрясение', type: 'spell', cost: 5, effect: { damage: 8 }, icon: '🌋', rarity: 'legendary', tier: 5, shop: false },
+  { id: 24, name: 'Король', type: 'creature', cost: 7, atk: 7, hp: 8, effect: { heal: 4 }, icon: '👑', rarity: 'legendary', tier: 5, shop: false },
+  { id: 25, name: 'Титан', type: 'creature', cost: 8, atk: 8, hp: 10, icon: '🗿', rarity: 'legendary', tier: 5, shop: false },
+  { id: 26, name: 'Щит веры', type: 'spell', cost: 2, effect: { heal: 4 }, icon: '🛡️', rarity: 'rare', tier: 3, shop: false },
 ];
 
 const RARITY_PRICE = {
@@ -20,9 +45,11 @@ const RARITY_PRICE = {
   legendary: 600,
 };
 
+const TIER_LABEL = { 1: 'I', 2: 'II', 3: 'III', 4: 'IV', 5: 'V' };
+
 const MAX_DECK_SIZE = 30;
 const CHEST_PRICE = 100;
-const STORAGE_KEY = 'feudal_battle_profile_v5';
+const STORAGE_KEY = 'feudal_battle_profile_v6';
 
 let profile = null;
 let state = null;
@@ -32,8 +59,10 @@ function createDefaultProfile() {
   const collection = {};
   const deck = [];
   CARDS.forEach(c => {
-    collection[c.id] = 1;
-    deck.push(c.id);
+    if (c.shop) {
+      collection[c.id] = 1;
+      deck.push(c.id);
+    }
   });
   return { gold: 500, wins: 0, losses: 0, collection, deck };
 }
@@ -85,7 +114,7 @@ function buildDeckFromProfile() {
   });
 
   if (deck.length === 0) {
-    CARDS.forEach(c => {
+    CARDS.filter(c => c.shop).forEach(c => {
       const count = profile.collection[c.id] || 0;
       for (let i = 0; i < count; i++) {
         deck.push({ ...c, instanceId: Math.random().toString(36).slice(2), currentHp: c.hp, hasAttacked: false });
@@ -130,7 +159,6 @@ function drawCard(player, n = 1) {
   }
 }
 
-// ===== ЭКРАНЫ =====
 function showScreen(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
   document.getElementById(id).classList.remove('hidden');
@@ -178,6 +206,11 @@ function playCard(player, card, index) {
   } else {
     player.board.push({ ...card, hasAttacked: false });
     if (card.effect?.heal) player.hp = Math.min(30, player.hp + card.effect.heal);
+    if (card.effect?.damageEnemy) {
+      const enemy = player === state.player ? state.enemy : state.player;
+      enemy.hp = Math.max(0, enemy.hp - card.effect.damageEnemy);
+      log(`«${card.name}» наносит ${card.effect.damageEnemy} урона при выходе!`);
+    }
   }
   log(`${player.name} разыгрывает «${card.name}»`);
   checkWin();
@@ -189,6 +222,10 @@ function applySpell(player, card) {
   if (card.effect?.damage) {
     enemy.hp = Math.max(0, enemy.hp - card.effect.damage);
     log(`«${card.name}» наносит ${card.effect.damage} урона!`);
+  }
+  if (card.effect?.heal) {
+    player.hp = Math.min(30, player.hp + card.effect.heal);
+    log(`«${card.name}» лечит на ${card.effect.heal}!`);
   }
 }
 
@@ -348,8 +385,9 @@ function renderBoardCard(card, owner) {
   const el = document.createElement('div');
   const isSelected = selectedAttacker === card;
   const canAct = owner === 'player' && !card.hasAttacked && card.atk > 0 && state.turn === 'player';
-  el.className = `card played ${card.type}${isSelected ? ' attacked' : ''}${!canAct && owner === 'player' ? ' dim' : ''}`;
+  el.className = `card played tier-${card.tier} ${card.type}${isSelected ? ' attacked' : ''}${!canAct && owner === 'player' ? ' dim' : ''}`;
   el.innerHTML = `
+    <div class="tier-badge">${TIER_LABEL[card.tier]}</div>
     <div class="name">${card.name}</div>
     <div class="icon">${card.icon}</div>
     <div class="stats">
@@ -368,9 +406,10 @@ function renderBoardCard(card, owner) {
 function renderHandCard(card, idx) {
   const el = document.createElement('div');
   const playable = state.turn === 'player' && canPlay(state.player, card) && !state.gameOver;
-  el.className = `card ${card.type} ${playable ? '' : 'dim'}`;
+  el.className = `card tier-${card.tier} ${card.type} ${playable ? '' : 'dim'}`;
   el.innerHTML = `
     <div class="cost">${card.cost}</div>
+    <div class="tier-badge">${TIER_LABEL[card.tier]}</div>
     <div class="name">${card.name}</div>
     <div class="icon">${card.icon}</div>
     <div class="stats">
@@ -417,29 +456,36 @@ function renderCollection() {
   const chestBtn = document.getElementById('open-chest');
   chestBtn.disabled = profile.gold < CHEST_PRICE;
 
-  CARDS.forEach(card => {
+  const sorted = [...CARDS].sort((a, b) => a.tier - b.tier || a.cost - b.cost);
+
+  sorted.forEach(card => {
     const owned = profile.collection[card.id] || 0;
     const price = RARITY_PRICE[card.rarity] || 50;
-    const canBuy = profile.gold >= price;
-    const statsText = card.type === 'spell' ? `урон ${card.effect?.damage ?? 0}` : `${card.atk}/${card.hp}`;
+    const canBuy = profile.gold >= price && card.shop;
+    const statsText = card.type === 'spell'
+      ? `эффект ${card.effect?.damage ?? card.effect?.heal ?? 0}`
+      : `${card.atk}/${card.hp}`;
+
     const item = document.createElement('div');
     item.className = 'collection-item';
     item.innerHTML = `
       <div class="icon">${card.icon}</div>
       <div class="info">
-        <b>${card.name}</b>
+        <b>${card.name} <span class="tier-tag">Тир ${TIER_LABEL[card.tier]}</span>${card.shop ? '' : '<span class="chest-only-tag">Сундук</span>'}</b>
         ${statsText} · стоимость ${card.cost} · у вас: ${owned}
-        <div class="price">Цена: ${price} 🪙</div>
+        <div class="price">${card.shop ? `Цена: ${price} 🪙` : 'Только из сундука'}</div>
       </div>
-      <button ${canBuy ? '' : 'disabled'}>Купить</button>
+      ${card.shop ? `<button ${canBuy ? '' : 'disabled'}>Купить</button>` : '<button disabled>🔒</button>'}
     `;
-    item.querySelector('button').addEventListener('click', () => {
-      if (profile.gold < price) return;
-      profile.gold -= price;
-      profile.collection[card.id] = (profile.collection[card.id] || 0) + 1;
-      saveProfile();
-      renderCollection();
-    });
+    if (card.shop) {
+      item.querySelector('button').addEventListener('click', () => {
+        if (profile.gold < price) return;
+        profile.gold -= price;
+        profile.collection[card.id] = (profile.collection[card.id] || 0) + 1;
+        saveProfile();
+        renderCollection();
+      });
+    }
     list.appendChild(item);
   });
 }
@@ -447,19 +493,45 @@ function renderCollection() {
 function openChest() {
   if (profile.gold < CHEST_PRICE) return;
   profile.gold -= CHEST_PRICE;
-  const roll = Math.random();
-  let rarity;
-  if (roll < 0.6) rarity = 'common';
-  else if (roll < 0.88) rarity = 'rare';
-  else if (roll < 0.98) rarity = 'epic';
-  else rarity = 'legendary';
 
-  const pool = CARDS.filter(c => c.rarity === rarity);
-  const card = pool[Math.floor(Math.random() * pool.length)];
-  profile.collection[card.id] = (profile.collection[card.id] || 0) + 1;
+  const pool = CARDS.map(c => {
+    let weight = 1;
+    if (c.rarity === 'common') weight = 10;
+    else if (c.rarity === 'rare') weight = 4;
+    else if (c.rarity === 'epic') weight = 1.5;
+    else if (c.rarity === 'legendary') weight = 0.5;
+    weight /= c.tier;
+    return { card: c, weight };
+  });
+
+  const total = pool.reduce((s, x) => s + x.weight, 0);
+  let r = Math.random() * total;
+  let chosen = pool[0].card;
+  for (const x of pool) {
+    r -= x.weight;
+    if (r <= 0) { chosen = x.card; break; }
+  }
+
+  profile.collection[chosen.id] = (profile.collection[chosen.id] || 0) + 1;
   saveProfile();
   renderCollection();
-  alert(`🎁 Вам выпал «${card.name}»!`);
+  showChestResult(chosen);
+}
+
+function showChestResult(card) {
+  const modal = document.createElement('div');
+  modal.className = 'modal';
+  modal.innerHTML = `
+    <div class="modal-box">
+      <h2>🎁 Из сундука</h2>
+      <div style="font-size:48px;margin:8px 0">${card.icon}</div>
+      <p><b>${card.name}</b></p>
+      <p>Тир ${TIER_LABEL[card.tier]} · ${card.rarity}</p>
+      <button class="end-turn">Отлично!</button>
+    </div>
+  `;
+  document.body.appendChild(modal);
+  modal.querySelector('button').addEventListener('click', () => modal.remove());
 }
 
 function openDeck() {
@@ -476,19 +548,23 @@ function renderDeck() {
   const list = document.getElementById('deck-list');
   list.innerHTML = '';
 
-  CARDS.forEach(card => {
+  const sorted = [...CARDS].sort((a, b) => a.tier - b.tier || a.cost - b.cost);
+
+  sorted.forEach(card => {
     const owned = profile.collection[card.id] || 0;
     if (owned <= 0) return;
     const inDeck = profile.deck.filter(id => id === card.id).length;
     const canAdd = inDeck < owned && profile.deck.length < MAX_DECK_SIZE;
-    const statsText = card.type === 'spell' ? `урон ${card.effect?.damage ?? 0}` : `${card.atk}/${card.hp}`;
+    const statsText = card.type === 'spell'
+      ? `эффект ${card.effect?.damage ?? card.effect?.heal ?? 0}`
+      : `${card.atk}/${card.hp}`;
 
     const item = document.createElement('div');
     item.className = 'collection-item';
     item.innerHTML = `
       <div class="icon">${card.icon}</div>
       <div class="info">
-        <b>${card.name}</b>
+        <b>${card.name} <span class="tier-tag">Тир ${TIER_LABEL[card.tier]}</span></b>
         ${statsText} · стоимость ${card.cost}
         <div class="price">В колоде: ${inDeck} / есть: ${owned}</div>
       </div>
