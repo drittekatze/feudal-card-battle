@@ -497,4 +497,92 @@ function openChest() {
   const pool = CARDS.filter(c => c.rarity === rarity);
   const card = pool[Math.floor(Math.random() * pool.length)];
 
-  profile.col
+  profile.collection[card.id] = (profile.collection[card.id] || 0) + 1;
+  saveProfile();
+
+  log(`🎁 Из сундука выпал «${card.name}» (${rarity})!`);
+  renderCollection();
+  render();
+  alert(`🎁 Вам выпал «${card.name}»!`);
+}
+
+// ===== Конструктор колоды =====
+function openDeck() {
+  document.getElementById('deck-modal').classList.remove('hidden');
+  renderDeck();
+}
+
+function closeDeck() {
+  document.getElementById('deck-modal').classList.add('hidden');
+}
+
+function renderDeck() {
+  updateDeckCount();
+  const list = document.getElementById('deck-list');
+  list.innerHTML = '';
+
+  CARDS.forEach(card => {
+    const owned = profile.collection[card.id] || 0;
+    if (owned <= 0) return;
+
+    const inDeck = profile.deck.filter(id => id === card.id).length;
+    const canAdd = inDeck < owned && profile.deck.length < MAX_DECK_SIZE;
+
+    const statsText = card.type === 'spell'
+      ? `урон ${card.effect?.damage ?? 0}`
+      : `${card.atk}/${card.hp}`;
+
+    const item = document.createElement('div');
+    item.className = 'collection-item';
+    item.innerHTML = `
+      <div class="icon">${card.icon}</div>
+      <div class="info">
+        <b>${card.name}</b>
+        ${statsText} · стоимость ${card.cost}
+        <div class="price">В колоде: ${inDeck} / есть: ${owned}</div>
+      </div>
+      <button class="deck-toggle ${inDeck > 0 ? 'in-deck' : ''}">${inDeck > 0 ? 'Убрать' : 'В колоду'}</button>
+    `;
+    const btn = item.querySelector('button');
+    btn.disabled = !inDeck && !canAdd;
+
+    btn.addEventListener('click', () => {
+      if (inDeck > 0) {
+        // Убрать одну копию
+        const idx = profile.deck.indexOf(card.id);
+        if (idx !== -1) profile.deck.splice(idx, 1);
+      } else if (canAdd) {
+        profile.deck.push(card.id);
+      }
+      saveProfile();
+      renderDeck();
+    });
+    list.appendChild(item);
+  });
+}
+
+// ===== Запуск =====
+document.addEventListener('DOMContentLoaded', () => {
+  profile = loadProfile();
+
+  document.getElementById('end-turn').addEventListener('click', endPlayerTurn);
+  document.getElementById('restart').addEventListener('click', () => {
+    document.getElementById('game-over').classList.add('hidden');
+    startGame();
+  });
+
+  document.getElementById('open-collection').addEventListener('click', openCollection);
+  document.getElementById('close-collection').addEventListener('click', closeCollection);
+
+  document.getElementById('open-chest').addEventListener('click', openChest);
+
+  document.getElementById('open-deck').addEventListener('click', openDeck);
+  document.getElementById('close-deck').addEventListener('click', closeDeck);
+
+  document.querySelector('.hud.top .lord').addEventListener('click', () => {
+    if (selectedAttacker) attackEnemyLord();
+  });
+
+  updateDeckCount();
+  startGame();
+});
