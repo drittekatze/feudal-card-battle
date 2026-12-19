@@ -1,4 +1,3 @@
-// ===== Данные карт =====
 const CARDS = [
   { id: 1, name: 'Ополченец', type: 'creature', cost: 1, atk: 1, hp: 1, icon: '🗡️', rarity: 'common' },
   { id: 2, name: 'Лучник', type: 'creature', cost: 2, atk: 2, hp: 1, icon: '🏹', rarity: 'common' },
@@ -13,6 +12,13 @@ const CARDS = [
   { id: 11, name: 'Стрела', type: 'spell', cost: 1, effect: { damage: 2 }, icon: '🎯', rarity: 'common' },
   { id: 12, name: 'Крепость', type: 'creature', cost: 4, atk: 0, hp: 8, icon: '🏰', rarity: 'rare' },
 ];
+
+const RARITY_PRICE = {
+  common: 50,
+  rare: 150,
+  epic: 300,
+  legendary: 600,
+};
 
 const STORAGE_KEY = 'feudal_battle_profile_v1';
 
@@ -216,7 +222,6 @@ function endPlayerTurn() {
   setTimeout(enemyTurn, 600);
 }
 
-// ===== Ход ИИ (исправленный) =====
 function enemyTurn() {
   if (state.gameOver) return;
   const enemy = state.enemy;
@@ -268,7 +273,6 @@ function enemyTurn() {
   render();
 }
 
-// ===== Отрисовка =====
 function render() {
   if (!state) return;
   const { player, enemy } = state;
@@ -280,6 +284,8 @@ function render() {
   document.getElementById('player-hp').style.width = `${(player.hp / 30) * 100}%`;
   document.getElementById('player-hp-text').textContent = player.hp;
   document.getElementById('player-gold').textContent = player.gold;
+
+  document.getElementById('profile-gold').textContent = profile.gold;
 
   const enemyBoard = document.getElementById('enemy-board');
   enemyBoard.innerHTML = '';
@@ -372,6 +378,52 @@ function log(msg) {
   while (el.children.length > 8) el.removeChild(el.firstChild);
 }
 
+function openCollection() {
+  document.getElementById('collection-modal').classList.remove('hidden');
+  renderCollection();
+}
+
+function closeCollection() {
+  document.getElementById('collection-modal').classList.add('hidden');
+}
+
+function renderCollection() {
+  document.getElementById('collection-gold').textContent = profile.gold;
+  const list = document.getElementById('collection-list');
+  list.innerHTML = '';
+
+  CARDS.forEach(card => {
+    const owned = profile.collection[card.id] || 0;
+    const price = RARITY_PRICE[card.rarity] || 50;
+    const canBuy = profile.gold >= price;
+
+    const statsText = card.type === 'spell'
+      ? `урон ${card.effect?.damage ?? 0}`
+      : `${card.atk}/${card.hp}`;
+
+    const item = document.createElement('div');
+    item.className = 'collection-item';
+    item.innerHTML = `
+      <div class="icon">${card.icon}</div>
+      <div class="info">
+        <b>${card.name}</b>
+        ${statsText} · стоимость ${card.cost} · у вас: ${owned}
+        <div class="price">Цена: ${price} 🪙</div>
+      </div>
+      <button ${canBuy ? '' : 'disabled'}>Купить</button>
+    `;
+    item.querySelector('button').addEventListener('click', () => {
+      if (profile.gold < price) return;
+      profile.gold -= price;
+      profile.collection[card.id] = (profile.collection[card.id] || 0) + 1;
+      saveProfile();
+      renderCollection();
+      render();
+    });
+    list.appendChild(item);
+  });
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   profile = loadProfile();
 
@@ -380,6 +432,9 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('game-over').classList.add('hidden');
     startGame();
   });
+
+  document.getElementById('open-collection').addEventListener('click', openCollection);
+  document.getElementById('close-collection').addEventListener('click', closeCollection);
 
   document.querySelector('.hud.top .lord').addEventListener('click', () => {
     if (selectedAttacker) attackEnemyLord();
