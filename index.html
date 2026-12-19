@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Битва феодалов</title>
-  <link rel="stylesheet" href="style.css?v=10" />
+  <link rel="stylesheet" href="style.css?v=13" />
 </head>
 <body>
   <div id="app">
@@ -32,7 +32,9 @@
       </div>
 
       <div class="menu-buttons">
-        <button id="btn-battle" class="menu-big-btn">⚔️ В бой</button>
+        <button id="btn-battle" class="menu-big-btn">⚔️ Быстрый бой</button>
+        <button id="btn-arena" class="menu-big-btn secondary">🏟️ Арена (драфт)</button>
+        <button id="btn-campaign" class="menu-big-btn secondary">🗺️ Кампания</button>
         <button id="btn-deck" class="menu-big-btn secondary">🃏 Колода (<span id="menu-deck-count">0</span>/30)</button>
         <button id="btn-collection" class="menu-big-btn secondary">📜 Коллекция</button>
         <button id="btn-quests" class="menu-big-btn secondary">📋 Квесты <span id="quests-badge" class="badge">0/3</span></button>
@@ -44,7 +46,7 @@
       <header class="hud top">
         <button id="btn-back-menu" class="back-btn">←</button>
         <div class="lord" id="enemy-lord-panel">
-          <span class="lord-name">Лорд-соперник</span>
+          <span class="lord-name" id="enemy-name">Лорд-соперник</span>
           <div class="hp-bar"><div id="enemy-hp" class="hp-fill enemy"></div></div>
           <span id="enemy-hp-text">30</span>
         </div>
@@ -81,7 +83,7 @@
       <div class="modal-box">
         <h2 id="game-over-title">Победа!</h2>
         <p id="game-over-text"></p>
-        <button id="restart" class="end-turn">Новая битва</button>
+        <button id="restart" class="end-turn">Ещё раз</button>
         <button id="to-menu" class="menu-link-btn">В меню</button>
       </div>
     </div>
@@ -114,10 +116,29 @@
     <!-- ===== КВЕСТЫ ===== -->
     <div id="quests-modal" class="collection-modal hidden">
       <div class="collection-header">
-        <h2>📋 Ежедневные квесты</h2>
+        <h2>📋 Квесты</h2>
         <button id="close-quests" class="collection-close">Закрыть</button>
       </div>
       <div id="quests-list" class="collection-list"></div>
+    </div>
+
+    <!-- ===== АРЕНА ===== -->
+    <div id="arena-modal" class="collection-modal hidden">
+      <div class="collection-header">
+        <h2>🏟️ Арена: выберите карту</h2>
+        <button id="close-arena" class="collection-close">Сдаться</button>
+      </div>
+      <div class="collection-gold">Победы: <span id="arena-wins">0</span>/5 · Поражения: <span id="arena-losses">0</span>/2</div>
+      <div id="arena-list" class="collection-list"></div>
+    </div>
+
+    <!-- ===== КАМПАНИЯ ===== -->
+    <div id="campaign-modal" class="collection-modal hidden">
+      <div class="collection-header">
+        <h2>🗺️ Кампания</h2>
+        <button id="close-campaign" class="collection-close">Закрыть</button>
+      </div>
+      <div id="campaign-list" class="collection-list"></div>
     </div>
 
     <!-- ===== ДЕТАЛИ КАРТЫ ===== -->
