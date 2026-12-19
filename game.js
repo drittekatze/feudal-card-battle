@@ -20,21 +20,28 @@ const RARITY_PRICE = {
   legendary: 600,
 };
 
-const STORAGE_KEY = 'feudal_battle_profile_v2';
+const MAX_DECK_SIZE = 30;
+const CHEST_PRICE = 100;
+
+const STORAGE_KEY = 'feudal_battle_profile_v3';
 
 let profile = null;
 let state = null;
 let selectedAttacker = null;
 
 function createDefaultProfile() {
+  const collection = CARDS.reduce((acc, c) => {
+    acc[c.id] = 1;
+    return acc;
+  }, {});
+  // Стартовая колода — все базовые карты по 1
+  const deck = CARDS.map(c => c.id);
   return {
     gold: 500,
     wins: 0,
     losses: 0,
-    collection: CARDS.reduce((acc, c) => {
-      acc[c.id] = 1;
-      return acc;
-    }, {}),
+    collection,
+    deck,
   };
 }
 
@@ -47,6 +54,7 @@ function loadProfile() {
         return createDefaultProfile();
       }
       if (!p.collection) p.collection = createDefaultProfile().collection;
+      if (!Array.isArray(p.deck)) p.deck = createDefaultProfile().deck;
       if (typeof p.wins !== 'number') p.wins = 0;
       if (typeof p.losses !== 'number') p.losses = 0;
       return p;
@@ -74,14 +82,33 @@ function createPlayer(name, isAI = false) {
   };
 }
 
-function buildDeckFromCollection() {
+function buildDeckFromProfile() {
   const deck = [];
+  // Для каждой карты в колоде берём столько копий, сколько есть в коллекции
+  const deckCounts = {};
+  profile.deck.forEach(id => {
+    deckCounts[id] = (deckCounts[id] || 0) + 1;
+  });
+
   CARDS.forEach(c => {
-    const count = profile.collection[c.id] || 0;
+    const owned = profile.collection[c.id] || 0;
+    const wanted = deckCounts[c.id] || 0;
+    const count = Math.min(owned, wanted);
     for (let i = 0; i < count; i++) {
       deck.push({ ...c, instanceId: Math.random().toString(36).slice(2), currentHp: c.hp, hasAttacked: false });
     }
   });
+
+  // Если колода пустая — fallback на все карты коллекции
+  if (deck.length === 0) {
+    CARDS.forEach(c => {
+      const count = profile.collection[c.id] || 0;
+      for (let i = 0; i < count; i++) {
+        deck.push({ ...c, instanceId: Math.random().toString(36).slice(2), currentHp: c.hp, hasAttacked: false });
+      }
+    });
+  }
+
   return deck;
 }
 
@@ -118,7 +145,7 @@ function startGame() {
   const player = createPlayer('Вы');
   const enemy = createPlayer('Соперник', true);
 
-  player.deck = shuffle(buildDeckFromCollection());
+  player.deck = shuffle(buildDeckFromProfile());
   enemy.deck = buildEnemyDeck();
 
   state = { player, enemy, turn: 'player', turnCount: 1, gameOver: false };
@@ -128,6 +155,7 @@ function startGame() {
 
   document.getElementById('log').innerHTML = '';
   log('Битва начинается!');
+  updateDeckCount();
   render();
 }
 
@@ -394,6 +422,15 @@ function log(msg) {
   while (el.children.length > 8) el.removeChild(el.firstChild);
 }
 
+function updateDeckCount() {
+  const count = profile.deck.length;
+  const el = document.getElementById('deck-count');
+  if (el) el.textContent = count;
+  const modalCount = document.getElementById('deck-modal-count');
+  if (modalCount) modalCount.textContent = count;
+}
+
+// ===== Коллекция =====
 function openCollection() {
   document.getElementById('collection-modal').classList.remove('hidden');
   renderCollection();
@@ -407,6 +444,10 @@ function renderCollection() {
   document.getElementById('collection-gold').textContent = profile.gold;
   const list = document.getElementById('collection-list');
   list.innerHTML = '';
+
+  // Кнопка сундука
+  const chestBtn = document.getElementById('open-chest');
+  chestBtn.disabled = profile.gold < CHEST_PRICE;
 
   CARDS.forEach(card => {
     const owned = profile.collection[card.id] || 0;
@@ -440,21 +481,20 @@ function renderCollection() {
   });
 }
 
-document.addEventListener('DOMContentLoaded', () => {
-  profile = loadProfile();
+// ===== Сундук =====
+function openChest() {
+  if (profile.gold < CHEST_PRICE) return;
+  profile.gold -= CHEST_PRICE;
 
-  document.getElementById('end-turn').addEventListener('click', endPlayerTurn);
-  document.getElementById('restart').addEventListener('click', () => {
-    document.getElementById('game-over').classList.add('hidden');
-    startGame();
-  });
+  // Взвешенный рандом по редкости
+  const roll = Math.random();
+  let rarity;
+  if (roll < 0.6) rarity = 'common';
+  else if (roll < 0.88) rarity = 'rare';
+  else if (roll < 0.98) rarity = 'epic';
+  else rarity = 'legendary';
 
-  document.getElementById('open-collection').addEventListener('click', openCollection);
-  document.getElementById('close-collection').addEventListener('click', closeCollection);
+  const pool = CARDS.filter(c => c.rarity === rarity);
+  const card = pool[Math.floor(Math.random() * pool.length)];
 
-  document.querySelector('.hud.top .lord').addEventListener('click', () => {
-    if (selectedAttacker) attackEnemyLord();
-  });
-
-  startGame();
-});
+  profile.col
