@@ -22,7 +22,7 @@ const RARITY_PRICE = {
 
 const MAX_DECK_SIZE = 30;
 const CHEST_PRICE = 100;
-const STORAGE_KEY = 'feudal_battle_profile_v4';
+const STORAGE_KEY = 'feudal_battle_profile_v5';
 
 let profile = null;
 let state = null;
@@ -130,6 +130,27 @@ function drawCard(player, n = 1) {
   }
 }
 
+// ===== ЭКРАНЫ =====
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+}
+
+function showMenu() {
+  document.getElementById('game-over').classList.add('hidden');
+  state = null;
+  selectedAttacker = null;
+  updateMenuStats();
+  showScreen('menu-screen');
+}
+
+function updateMenuStats() {
+  document.getElementById('menu-gold').textContent = profile.gold;
+  document.getElementById('menu-wins').textContent = profile.wins;
+  document.getElementById('menu-losses').textContent = profile.losses;
+  document.getElementById('menu-deck-count').textContent = profile.deck.length;
+}
+
 function startGame() {
   selectedAttacker = null;
   const player = createPlayer('Вы');
@@ -140,8 +161,8 @@ function startGame() {
   drawCard(player, 4);
   drawCard(enemy, 4);
   document.getElementById('log').innerHTML = '';
+  showScreen('battle-screen');
   log('Битва начинается!');
-  updateDeckCount();
   render();
 }
 
@@ -178,9 +199,6 @@ function checkWin() {
     if (win) { profile.wins += 1; profile.gold += 50; }
     else { profile.losses += 1; profile.gold += 15; }
     saveProfile();
-
-    const profileGoldEl = document.getElementById('profile-gold');
-    if (profileGoldEl) profileGoldEl.textContent = profile.gold;
 
     document.getElementById('game-over-title').textContent = win ? 'Победа!' : 'Поражение';
     document.getElementById('game-over-text').textContent = win
@@ -290,7 +308,6 @@ function render() {
   document.getElementById('player-hp').style.width = `${(player.hp / 30) * 100}%`;
   document.getElementById('player-hp-text').textContent = player.hp;
   document.getElementById('player-gold').textContent = player.gold;
-  document.getElementById('profile-gold').textContent = profile.gold;
 
   const enemyBoard = document.getElementById('enemy-board');
   enemyBoard.innerHTML = '';
@@ -380,8 +397,6 @@ function log(msg) {
 
 function updateDeckCount() {
   const count = profile.deck.length;
-  const el = document.getElementById('deck-count');
-  if (el) el.textContent = count;
   const modalCount = document.getElementById('deck-modal-count');
   if (modalCount) modalCount.textContent = count;
 }
@@ -392,6 +407,7 @@ function openCollection() {
 }
 function closeCollection() {
   document.getElementById('collection-modal').classList.add('hidden');
+  updateMenuStats();
 }
 
 function renderCollection() {
@@ -423,7 +439,6 @@ function renderCollection() {
       profile.collection[card.id] = (profile.collection[card.id] || 0) + 1;
       saveProfile();
       renderCollection();
-      render();
     });
     list.appendChild(item);
   });
@@ -443,9 +458,7 @@ function openChest() {
   const card = pool[Math.floor(Math.random() * pool.length)];
   profile.collection[card.id] = (profile.collection[card.id] || 0) + 1;
   saveProfile();
-  log(`🎁 Из сундука выпал «${card.name}» (${rarity})!`);
   renderCollection();
-  render();
   alert(`🎁 Вам выпал «${card.name}»!`);
 }
 
@@ -455,6 +468,7 @@ function openDeck() {
 }
 function closeDeck() {
   document.getElementById('deck-modal').classList.add('hidden');
+  updateMenuStats();
 }
 
 function renderDeck() {
@@ -500,23 +514,26 @@ function renderDeck() {
 document.addEventListener('DOMContentLoaded', () => {
   profile = loadProfile();
 
+  document.getElementById('btn-battle').addEventListener('click', startGame);
+  document.getElementById('btn-deck').addEventListener('click', openDeck);
+  document.getElementById('btn-collection').addEventListener('click', openCollection);
+
+  document.getElementById('btn-back-menu').addEventListener('click', showMenu);
+  document.getElementById('to-menu').addEventListener('click', showMenu);
+
   document.getElementById('end-turn').addEventListener('click', endPlayerTurn);
   document.getElementById('restart').addEventListener('click', () => {
     document.getElementById('game-over').classList.add('hidden');
     startGame();
   });
 
-  document.getElementById('open-collection').addEventListener('click', openCollection);
   document.getElementById('close-collection').addEventListener('click', closeCollection);
   document.getElementById('open-chest').addEventListener('click', openChest);
-
-  document.getElementById('open-deck').addEventListener('click', openDeck);
   document.getElementById('close-deck').addEventListener('click', closeDeck);
 
   document.querySelector('.hud.top .lord').addEventListener('click', () => {
     if (selectedAttacker) attackEnemyLord();
   });
 
-  updateDeckCount();
-  startGame();
+  showMenu();
 });
