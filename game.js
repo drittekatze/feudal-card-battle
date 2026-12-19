@@ -16,8 +16,9 @@ const CARDS = [
 
 const STORAGE_KEY = 'feudal_battle_profile_v1';
 
-// ===== Профиль (коллекция, золото, статистика) =====
 let profile = null;
+let state = null;
+let selectedAttacker = null;
 
 function loadProfile() {
   try {
@@ -41,10 +42,6 @@ function saveProfile() {
   } catch (e) {}
 }
 
-// ===== Игровое состояние =====
-let state = null;
-let selectedAttacker = null;
-
 function createPlayer(name, isAI = false) {
   return {
     name,
@@ -59,7 +56,6 @@ function createPlayer(name, isAI = false) {
 }
 
 function buildDeckFromCollection() {
-  // Берём все карты из коллекции (по 1 копии каждой; можно дублировать)
   const deck = [];
   CARDS.forEach(c => {
     const count = profile.collection[c.id] || 0;
@@ -167,7 +163,6 @@ function checkWin() {
   }
 }
 
-// ===== Атака =====
 function selectAttacker(card) {
   if (state.turn !== 'player' || state.gameOver) return;
   if (card.hasAttacked || card.atk <= 0) return;
@@ -212,7 +207,6 @@ function attackEnemyLord() {
   render();
 }
 
-// ===== Ход игрока =====
 function endPlayerTurn() {
   if (state.gameOver || state.turn !== 'player') return;
   selectedAttacker = null;
@@ -222,15 +216,13 @@ function endPlayerTurn() {
   setTimeout(enemyTurn, 600);
 }
 
-// ===== Ход ИИ (исправленный баланс) =====
+// ===== Ход ИИ (исправленный) =====
 function enemyTurn() {
   if (state.gameOver) return;
   const enemy = state.enemy;
 
-  // Кто был на доске ДО хода — только они могут атаковать
   const readyToAttack = new Set(enemy.board);
 
-  // Разыгрываем максимум 2 карты за ход
   let playedThisTurn = 0;
   const MAX_AI_PLAYS = 2;
 
@@ -252,7 +244,6 @@ function enemyTurn() {
       .sort((a, b) => b.c.cost - a.c.cost);
   }
 
-  // Атака: только существа, которые были на доске до хода
   readyToAttack.forEach(c => {
     if (enemy.board.includes(c) && c.atk > 0) {
       state.player.hp = Math.max(0, state.player.hp - c.atk);
@@ -290,34 +281,39 @@ function render() {
   document.getElementById('player-hp-text').textContent = player.hp;
   document.getElementById('player-gold').textContent = player.gold;
 
-  // Доска соперника
   const enemyBoard = document.getElementById('enemy-board');
   enemyBoard.innerHTML = '';
   enemy.board.forEach(c => enemyBoard.appendChild(renderBoardCard(c, 'enemy')));
 
-  // Доска игрока
   const playerBoard = document.getElementById('player-board');
   playerBoard.innerHTML = '';
   player.board.forEach(c => playerBoard.appendChild(renderBoardCard(c, 'player')));
 
-  // Рука
   const handEl = document.getElementById('player-hand');
   handEl.innerHTML = '';
   player.hand.forEach((card, idx) => handEl.appendChild(renderHandCard(card, idx)));
 
-  // Кнопка хода
   const btn = document.getElementById('end-turn');
   btn.disabled = state.turn !== 'player' || state.gameOver;
   btn.style.opacity = btn.disabled ? 0.5 : 1;
 
-  // Подсказка при выборе атакующего
+  const logEl = document.getElementById('log');
+
   if (selectedAttacker) {
-    const logEl = document.getElementById('log');
     const hint = document.createElement('div');
     hint.className = 'hint';
     hint.textContent = `Выберите цель для «${selectedAttacker.name}» (тап по врагу или лорду)`;
     logEl.appendChild(hint);
     logEl.scrollTop = logEl.scrollHeight;
+  } else if (state.turn === 'player' && !state.gameOver) {
+    const canAttackNow = state.player.board.some(c => !c.hasAttacked && c.atk > 0);
+    if (canAttackNow) {
+      const hint = document.createElement('div');
+      hint.className = 'hint';
+      hint.textContent = '⚔️ Тапните по своему существу, затем по цели';
+      logEl.appendChild(hint);
+      logEl.scrollTop = logEl.scrollHeight;
+    }
   }
 }
 
@@ -373,10 +369,9 @@ function log(msg) {
   line.textContent = msg;
   el.appendChild(line);
   el.scrollTop = el.scrollHeight;
-  while (el.children.length > 6) el.removeChild(el.firstChild);
+  while (el.children.length > 8) el.removeChild(el.firstChild);
 }
 
-// ===== Запуск =====
 document.addEventListener('DOMContentLoaded', () => {
   profile = loadProfile();
 
