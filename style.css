@@ -199,6 +199,7 @@ html, body {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 4px;
   flex-shrink: 0;
 }
 .menu-btn {
@@ -206,9 +207,9 @@ html, body {
   border: 1px solid var(--border);
   color: var(--parchment);
   border-radius: 6px;
-  padding: 6px 12px;
+  padding: 6px 8px;
   font-family: inherit;
-  font-size: 12px;
+  font-size: 11px;
   cursor: pointer;
 }
 .menu-btn:active { transform: scale(0.96); }
@@ -216,6 +217,7 @@ html, body {
   color: var(--gold);
   font-size: 13px;
   padding-right: 4px;
+  white-space: nowrap;
 }
 
 .modal {
@@ -324,4 +326,28 @@ html, body {
   margin-bottom: 8px;
   text-align: right;
   flex-shrink: 0;
+}
+
+.chest-btn {
+  background: var(--gold);
+  color: #1e1712;
+  border: none;
+  border-radius: 8px;
+  padding: 10px;
+  font-family: inherit;
+  font-weight: bold;
+  font-size: 14px;
+  cursor: pointer;
+  margin-bottom: 10px;
+  flex-shrink: 0;
+}
+.chest-btn:disabled { opacity: 0.4; }
+
+.deck-toggle {
+  background: var(--gold);
+  color: #1e1712;
+}
+.deck-toggle.in-deck {
+  background: var(--success);
+  color: #fff;
 }
